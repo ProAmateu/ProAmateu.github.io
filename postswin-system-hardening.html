@@ -1,153 +1,159 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>把 Windows 的&ldquo;主权&rdquo;拿回来：系统级防篡改与云盘自启管控实战 &middot; 主权的工匠</title>
-<meta name="description" content="用 regini 锁定注册表权限防止清理软件篡改，用 DisallowRun 拦截程序运行，实现云盘只禁自启、不禁手动运行。附完整脚本与原理拆解。">
-<link rel="stylesheet" href="../assets/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>把 Windows 的"主权"拿回来：系统级防篡改与云盘自启管控实战 | 主权的工匠</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+        a { color: #7ec8e3; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+
+        header { border-bottom: 1px solid #333; padding: 20px 0; }
+        header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+        nav { display: flex; flex-wrap: wrap; gap: 20px; }
+        nav a { font-size: 15px; color: #aaa; }
+        nav a:hover { color: #7ec8e3; text-decoration: none; }
+
+        .article { padding: 40px 0; }
+        .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+        .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+        .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+        .article p { margin-bottom: 16px; color: #ccc; }
+        .article ul, .article ol { margin: 0 0 16px 24px; color: #ccc; }
+        .article li { margin-bottom: 8px; }
+        .article code {
+            overflow-wrap: anywhere;
+            word-break: break-all;
+            background-color: #2a2a2a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #7ec8e3;
+        }
+        .article pre {
+            background-color: #2a2a2a;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+        .article pre code { background: none; padding: 0; color: #e0e0e0; word-break: normal; overflow-wrap: normal; white-space: pre; }
+        .tip {
+            background-color: #1f2a30;
+            border-left: 3px solid #7ec8e3;
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+        .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+
+        .disclaimer {
+            background-color: #2a1a1a;
+            border: 1px solid #ff4444;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 30px 0;
+        }
+        .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+
+        footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+        footer p { font-size: 13px; color: #666; }
+
+        .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+        .back-link:hover { color: #7ec8e3; }
+
+        @media (max-width: 600px) {
+            .container { padding: 0 16px; }
+            .article { padding: 28px 0; }
+            .article h1 { font-size: 22px; }
+            .article h2 { font-size: 18px; }
+            .article p, .article li { font-size: 16px; }
+            .article pre { overflow-x: visible; }
+            .article pre code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+        }
+    </style>
 </head>
 <body>
-<div class="topbar"><div class="wrap">
-<a class="brand" href="../index.html">zhu__<span class="dot">.</span>work<span class="dot"> | </span>主权的工匠</a>
-<nav class="nav"><a class="on" href="../index.html">首页</a><a class="" href="../about.html">关于</a></nav>
-</div></div>
 
-<article class="post">
-<div style="font-family:var(--mono);color:var(--accent);font-size:13px"># Windows 系统定制 &middot; 实战记录</div>
-<h1>把 Windows 的&ldquo;主权&rdquo;拿回来：系统级防篡改与云盘自启管控实战</h1>
-<div class="art-meta">2026-12-31 | 约 12 分钟 | 适合：受够了软件乱改系统的 Windows 用户</div>
-<p class="lead">这篇记录的是 2026 年的最后一天，我花了一下午给自己这台 Windows 做的一次彻底&ldquo;主权宣示&rdquo;——核心目标只有一句：<strong>把云盘的自启动永久钉死，但不影响我自己想用时手动打开。</strong>顺带把系统里几处容易被篡改、被误伤的地方一并锁干净。</p>
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="about.html">关于</a>
+            </nav>
+        </div>
+    </header>
 
-<h2>为什么要做这件事</h2>
-<p>用过国产软件的人都懂那套生态有多恶劣：云盘类程序（夸克网盘、百度网盘、坚果云、阿里云盘……）装完之后，会悄无声息地把自己写进开机自启动，你关掉一次，它下次更新或运行又写回来。更烦的是，各种&ldquo;清理优化&rdquo;软件还会<strong>反手改你的注册表</strong>，把你手动设好的设置又覆盖掉。</p>
-<p>所以普通的&ldquo;在任务管理器里禁用开机启动&rdquo;治标不治本——程序随时能把自己重新加回去。要真正按住它，得从两个层面下手：</p>
-<table>
-<tr><th>层面</th><th>手段</th><th>作用</th></tr>
-<tr><td>运行层</td><td><code>DisallowRun</code> 策略</td><td>禁止指定 exe 被启动（本方案里最后又解开了，理由见下）</td></tr>
-<tr><td>自启层</td><td>清理 <code>Run / RunOnce</code> 键</td><td>删掉已有的开机自启条目</td></tr>
-<tr><td>权限层</td><td><code>regini</code> 锁定键的 ACL</td><td>让程序（和清理软件）<strong>再也写不回</strong>自启项——这才是&ldquo;永久&rdquo;的关键</td></tr>
-</table>
+    <div class="container">
+        <a href="index.html" class="back-link">← 返回首页</a>
 
-<h2>第一步：清掉日常被误伤的几处</h2>
-<p>先把任务栏缩略图预览、文件夹排序规则、以及被强行开启的&ldquo;隐藏文件强制策略&rdquo;恢复/锁定成自己想要的状态，并把 <code>DisallowRun</code> 开关打开。这一步的脚本：</p>
-<pre class="code" data-lang="bat"><code>@echo off
-title 步骤二：写入防篡改策略与拦截云盘
-color 0B
+        <article class="article">
+            <h1>把 Windows 的"主权"拿回来：系统级防篡改与云盘自启管控实战</h1>
+            <div class="meta">2026-12-31 ｜ 约 12 分钟 ｜ 实战记录</div>
 
-echo =========================================
-echo    正在写入防篡改策略（Policies目录）...
-echo =========================================
+            <h2>背景问题</h2>
+            <p>很多云盘、工具软件有一个行为：无论你在任务管理器禁用多少次自启，软件重启、更新之后，又会偷偷写回 <code>Run</code> / <code>RunOnce</code> 注册表自启项。普通的"禁用启动项"只是表层屏蔽，软件拥有注册表写入权限，就可以反复恢复自启。</p>
+            <p>常规手段管不住的根源：我们只是告诉系统"不要运行"，但没有阻止软件<strong>写入自启配置</strong>。想要彻底解决，就要从注册表权限层面下手。</p>
 
-:: 1. 关闭任务栏缩略图预览
-reg add &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&quot; /v &quot;TaskbarNoThumbnail&quot; /t REG_DWORD /d 1 /f &gt;nul 2&gt;&amp;1
+            <h2>整体思路</h2>
+            <ol>
+                <li>清理已经存在的云盘相关自启注册表项；</li>
+                <li>使用 <code>regini</code> 修改 <code>Run</code>、<code>RunOnce</code> 注册表键权限，剥夺普通程序写入权限；</li>
+                <li>做到禁止开机自动启动，但允许用户手动点开程序；</li>
+                <li>提供配套的锁定与恢复脚本，遇到锁死导致自己也无法修改注册表时，可以恢复权限。</li>
+            </ol>
 
-:: 2. 锁定文件夹排序（双保险，配合组策略）
-reg add &quot;HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer&quot; /v &quot;NoStrCmpLogical&quot; /t REG_DWORD /d 1 /f &gt;nul 2&gt;&amp;1
+            <div class="tip">
+                <p>前置阅读：<a href="windows/registry-lock.html">注册表权限锁定与解锁</a>，先搞懂 <code>regini</code> 的权限编码逻辑，再执行批量脚本。操作前务必导出对应注册表分支做备份。</p>
+            </div>
+            <div class="tip"><p>提示：在 Windows 文件资源管理器中先开启「文件扩展名」显示，否则在文件夹里直接改文件名文字时，实际后缀仍是 <code>.txt</code>，脚本或注册表文件无法被正确识别。</p></div>
 
-:: 3. 移除强制隐藏文件策略，恢复手动切换自由
-reg delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&quot; /v &quot;NoHiddenFiles&quot; /f &gt;nul 2&gt;&amp;1
-reg delete &quot;HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer&quot; /v &quot;NoHiddenFiles&quot; /f &gt;nul 2&gt;&amp;1
+            <h2>本篇覆盖的实战条目</h2>
+            <ul>
+                <li><a href="windows/cloud-drive-autostart-lock.html">锁定云盘开机随机自启</a>：清理云盘残留自启项，锁定 <code>Run</code> / <code>RunOnce</code> 写入权限；</li>
+                <li><a href="windows/cut-microsoft-telemetry-root.html">彻底斩断微软遥测服务和诊断数据的根源</a>：写入遥测策略、禁用遥测与错误报告服务并锁定权限；</li>
+                <li><a href="windows/snap-layout-lock-restore.html">锁定窗口贴靠与分屏布局</a>：强制开启贴靠、贴靠辅助与分屏填充，抵御优化工具篡改复位；</li>
+                <li><a href="windows/notepad4-reg-lock.html">锁定 Notepad4 配置注册表</a>：保住调好的记事本自定义设置，防止清理软件归零。</li>
+            </ul>
 
-:: 4. 启用 DisallowRun 策略
-reg add &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer&quot; /v &quot;DisallowRun&quot; /t REG_DWORD /d 1 /f &gt;nul 2&gt;&amp;1
+            <h2>核心执行脚本示例</h2>
+            <p>以云盘自启管控为例：脚本先清除运行拦截策略、清理现存云盘自启项，再用 <code>regini</code> 把自启注册表键锁成只读。完整源码与逐行说明见 <a href="windows/cloud-drive-autostart-lock.html">锁定云盘开机随机自启</a> 页面；本站不提供直接下载文件，在各教程页复制脚本源码，记事本另存为对应 <code>.bat</code>，编码选 ANSI，右键以管理员身份运行。</p>
 
-:: 5. 拦截常见云盘主程序（按需增删 exe 名称）
-reg add &quot;HKCU\...\Policies\Explorer\DisallowRun&quot; /v &quot;1&quot; /t REG_SZ /d &quot;QuarkCloudDrive.exe&quot; /f &gt;nul 2&gt;&amp;1
-reg add &quot;HKCU\...\Policies\Explorer\DisallowRun&quot; /v &quot;2&quot; /t REG_SZ /d &quot;BaiduNetdisk.exe&quot; /f &gt;nul 2&gt;&amp;1
-reg add &quot;HKCU\...\Policies\Explorer\DisallowRun&quot; /v &quot;3&quot; /t REG_SZ /d &quot;Nutstore.exe&quot; /f &gt;nul 2&gt;&amp;1
-reg add &quot;HKCU\...\Policies\Explorer\DisallowRun&quot; /v &quot;4&quot; /t REG_SZ /d &quot;aDrive.exe&quot; /f &gt;nul 2&gt;&amp;1
+            <h2>执行之后验证</h2>
+            <ul>
+                <li>重启电脑，云盘不再自动弹出；</li>
+                <li>在云盘设置里尝试开启"开机自动启动"，无法写入注册表，重启后不生效；</li>
+                <li>手动双击图标仍可正常打开程序；</li>
+                <li>打开注册表编辑器尝试修改被锁定的键值，提示拒绝访问，说明权限锁定生效。</li>
+            </ul>
 
-taskkill /f /im explorer.exe &gt;nul 2&gt;&amp;1
-start explorer.exe
-pause</code></pre>
-<div class="callout">其中 <code>NoStrCmpLogical</code> 是配合组策略做的&ldquo;双保险&rdquo;，锁定文件夹按纯字符排序、不再自动把 1、2、10 当成数字逻辑排序。</div>
+            <div class="tip">
+                <p>⚠️ 风险提示：一旦自启注册表被锁定，其他合法软件也无法写入开机自启。后续需要给别的软件设置开机自启时，必须先按 <a href="windows/registry-lock.html">注册表权限锁定与解锁</a> 解锁，配置完成后可再次执行锁定脚本。</p>
+            </div>
 
-<h2>第二步：核心思路——只禁自启，不禁运行</h2>
-<p>这里有个很关键的取舍。第一版脚本我用了 <code>DisallowRun</code> 直接把云盘的 exe 全拦了，连我自己双击都打不开。但真实需求其实是：</p>
-<ol>
-  <li>云盘<strong>不要偷偷开机自启</strong>；</li>
-  <li>但我<strong>自己要用的时候，能随时手动打开</strong>。</li>
-</ol>
-<p>所以正确做法是：<strong>解开 <code>DisallowRun</code> 运行拦截</strong>（保留手动运行权），转而把火力对准&ldquo;自启动注册表项&rdquo;，并用 <code>regini</code> 把那几个键的写入权限锁死。这样程序运行时能正常用，却再也无法把自己写回开机列表。</p>
+            <h2>重要的权衡</h2>
+            <p>这种加固属于深度修改系统权限，不是普通优化工具。换来"软件不能偷偷篡改系统"的同时，也增加了自己日常修改配置的操作成本——每一次想改动被锁定的注册表分支，都要先解锁。</p>
+            <p>它适合追求设备控制权、愿意承担维护成本的用户；普通使用者不建议照搬全套，建议看懂原理，按需单条执行。</p>
 
-<h2>第三步：清理自启项 + 锁定权限（主力脚本）</h2>
-<pre class="code" data-lang="bat"><code>@echo off
-title 锁定云盘自启动权限
-color 0B
+            <div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+        </article>
+    </div>
 
-:: 1. 清除 DisallowRun 运行拦截 -&gt; 允许手动运行
-reg delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer\DisallowRun&quot; /f &gt;nul 2&gt;&amp;1
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地</p>
+        </div>
+    </footer>
 
-:: 2. 清理用户级 Run 键中的云盘启动项
-reg delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;QuarkCloudDrive&quot; /f &gt;nul 2&gt;&amp;1
-reg delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;BaiduNetdisk&quot; /f &gt;nul 2&gt;&amp;1
-reg delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;Nutstore&quot; /f &gt;nul 2&gt;&amp;1
-reg delete &quot;HKCU\Software\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;aDrive&quot; /f &gt;nul 2&gt;&amp;1
-
-:: 3. 清理系统级 Run 键
-reg delete &quot;HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;QuarkCloudDrive&quot; /f &gt;nul 2&gt;&amp;1
-reg delete &quot;HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;BaiduNetdisk&quot; /f &gt;nul 2&gt;&amp;1
-reg delete &quot;HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;Nutstore&quot; /f &gt;nul 2&gt;&amp;1
-reg delete &quot;HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run&quot; /v &quot;aDrive&quot; /f &gt;nul 2&gt;&amp;1
-
-:: 4. 清理 RunOnce 键（HKCU / HKLM 各逐个云盘名，此处从略）
-
-:: 5. 锁定 Run / RunOnce 键，仅保留读取，禁止写入
-echo HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run [2 8 19] &gt; &quot;%temp%\lock_startup.txt&quot;
-echo HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run [2 8 19] &gt;&gt; &quot;%temp%\lock_startup.txt&quot;
-echo HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce [2 8 19] &gt;&gt; &quot;%temp%\lock_startup.txt&quot;
-echo HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce [2 8 19] &gt;&gt; &quot;%temp%\lock_startup.txt&quot;
-
-:: 6. 执行权限锁定
-regini &quot;%temp%\lock_startup.txt&quot; &gt;nul 2&gt;&amp;1
-del &quot;%temp%\lock_startup.txt&quot; &gt;nul 2&gt;&amp;1
-
-echo 云盘运行拦截已解除！自启动注册表已锁定，云盘无法再写入自启项！
-pause</code></pre>
-<p>关键在最后那段 <code>regini</code>：</p>
-<ul>
-  <li><code>Run</code> / <code>RunOnce</code> 四个键（HKCU 与 HKLM 各两个），权限码设为 <code>[2 8 19]</code>——只保留读取，<strong>移除写入</strong>。</li>
-  <li>一旦权限被锁，任何程序（包括云盘本身、也包括那些&ldquo;清理软件&rdquo;）都无法再往这些键里写自启项，也就实现了&ldquo;永久&rdquo;。</li>
-</ul>
-<div class="warn"><b>重要提醒：</b>锁定 <code>Run</code> 键后，<b>你自己也无法再给任何程序添加开机自启</b>（不只是云盘）。以后要给别人加自启，得先跑一次下面的恢复脚本，加完再锁回去。</div>
-
-<h2>第四步：备用的&ldquo;解除锁定&rdquo;脚本</h2>
-<p>有锁就得有钥匙。需要临时放行时，跑这个恢复完全控制：</p>
-<pre class="code" data-lang="bat"><code>@echo off
-title 恢复 Run / RunOnce 写入权限
-color 0A
-
-:: 权限代码 [1 5 7 11 17] = 恢复完全控制
-echo HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run [1 5 7 11 17] &gt; &quot;%temp%\unlock_run.txt&quot;
-echo HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run [1 5 7 11 17] &gt;&gt; &quot;%temp%\unlock_run.txt&quot;
-echo HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce [1 5 7 11 17] &gt;&gt; &quot;%temp%\unlock_run.txt&quot;
-echo HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce [1 5 7 11 17] &gt;&gt; &quot;%temp%\unlock_run.txt&quot;
-
-regini &quot;%temp%\unlock_run.txt&quot; &gt;nul 2&gt;&amp;1
-del &quot;%temp%\unlock_run.txt&quot; &gt;nul 2&gt;&amp;1
-
-echo Run / RunOnce 写入权限已恢复！现在可以正常添加或修改自启动项了。
-pause</code></pre>
-<p>用完再跑一次第三步的锁定脚本，就能重新锁回去。四个注册表路径也可以直接加进 <code>regedit</code> 的收藏夹，偶尔手动改权限：</p>
-<pre class="code" data-lang="text"><code>HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run
-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run
-HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\RunOnce
-HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce</code></pre>
-
-<h2>几点安全与经验提醒</h2>
-<ol>
-  <li><strong>务必先备份。</strong> 动手前对系统 / 关键注册表项做一次备份，工作成果也要留痕。</li>
-  <li><strong>先测试再锁定。</strong> 每个人的系统环境不同，先在自己机器上验证生效且无误伤，再长期使用。</li>
-  <li><strong>脚本编码用 ANSI 保存。</strong> 含中文注释的 .bat，用 ANSI 编码可避免命令行乱码。</li>
-  <li><strong>程序名要换成本机真实的。</strong> <code>DisallowRun</code> 和清理项里的 exe / 值名，请对照你实际安装的云盘主程序名增删。</li>
-</ol>
-
-<h2>写在最后</h2>
-<p>这套动作不是&ldquo;过度折腾&rdquo;，而是在一个默认不尊重用户的软件生态里，给自己留一片干净的自留地。你能做的，就是把该锁的锁死、该禁的禁掉，把设备的主动权抢回来——毕竟，<strong>这台设备是我的，不是它们的。</strong></p>
-<p style="color:var(--muted);font-size:14px">下一篇准备写安卓那边的战场：没有注册表、没有组策略，每一部新手机都得重新打磨后台、权限和自启。</p>
-<a class="backlink" href="../index.html">&larr; 返回首页</a>
-</article>
-
-<footer><div class="wrap"><span>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地</span><span>Built by hand &middot; No trackers</span></div></footer>
-</body></html>
+</body>
+</html>
