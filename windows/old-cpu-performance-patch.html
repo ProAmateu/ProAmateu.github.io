@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>老旧 CPU 性能补丁：内存管理与漏洞缓解注册表解读 | 主权的工匠</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+        a { color: #7ec8e3; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+
+        header { border-bottom: 1px solid #333; padding: 20px 0; }
+        header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+        nav { display: flex; flex-wrap: wrap; gap: 20px; }
+        nav a { font-size: 15px; color: #aaa; }
+        nav a:hover { color: #7ec8e3; text-decoration: none; }
+
+        .article { padding: 40px 0; }
+        .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+        .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+        .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+        .article p { margin-bottom: 16px; color: #ccc; }
+        .article ul, .article ol { margin: 0 0 16px 24px; color: #ccc; }
+        .article li { margin-bottom: 8px; }
+        .article code {
+            overflow-wrap: anywhere;
+            word-break: break-all;
+            background-color: #2a2a2a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #7ec8e3;
+        }
+        .article pre {
+            background-color: #2a2a2a;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+        .article pre code { background: none; padding: 0; color: #e0e0e0; word-break: normal; overflow-wrap: normal; white-space: pre; }
+        .tip {
+            background-color: #1f2a30;
+            border-left: 3px solid #7ec8e3;
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+        .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+        .notice-warning {
+            background-color: #2c2222;
+            border-left: 3px solid #ff6666;
+            border-radius: 0 8px 8px 0;
+            padding: 14px 16px;
+            margin: 18px 0;
+        }
+        .notice-warning p { margin: 0; font-size: 14px; color: #ffbcbc; }
+        .disclaimer {
+            background-color: #2a1a1a;
+            border: 1px solid #ff4444;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 30px 0;
+        }
+        .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+
+        footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+        footer p { font-size: 13px; color: #666; }
+
+        .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+        .back-link:hover { color: #7ec8e3; }
+
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+        th, td { border: 1px solid #333; padding: 10px 12px; text-align: left; vertical-align: top; }
+        th { color: #fff; background: #242424; }
+        td { color: #ccc; }
+
+        @media (max-width: 600px) {
+            .container { padding: 0 16px; }
+            .article { padding: 28px 0; }
+            .article h1 { font-size: 22px; }
+            .article h2 { font-size: 18px; }
+            .article p, .article li { font-size: 16px; }
+            .article pre { overflow-x: visible; }
+            .article pre code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+            table { font-size: 13px; }
+            th, td { padding: 8px; }
+        }
+</style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="../index.html">首页</a>
+                <a href="../about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">← 返回首页</a>
+
+        <article class="article">
+            <h1>老旧 CPU 性能补丁：内存管理与漏洞缓解注册表解读</h1>
+            <div class="meta">2026-12-31 ｜ Windows 系统定制</div>
+
+            <h2>背景与来源</h2>
+            <p>老 CPU、小内存的机器上，一直流传着一些国外的「一键性能优化」小工具。这类工具执行后会改动一批系统内存管理相关的注册表项。本页记录的 <code>8性能补丁</code>，就是在某国外优化程序运行之后，从注册表中提取出来的原始内容，并逐条做了拆解——哪些是真正有性能含义的改动，哪些只是系统默认值，哪些属于不该写进补丁的动态信息。</p>
+            <p>先说结论：这份提取结果里，<strong>真正影响性能与安全权衡的只有关闭 CPU 侧信道漏洞缓解这一项</strong>；其余写 <code>0</code> 的条目大多是系统默认或自动值，改不改效果基本一样；另外还混入了系统动态生成的快照值和硬编码盘符路径，直接照搬跨机器无效。</p>
+
+            <h2>逐条解读</h2>
+            <p>全部条目集中在注册表分支：<code>HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management</code>。</p>
+            <table>
+                <thead>
+                    <tr><th>注册表值</th><th>提取值</th><th>含义与判断</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>FeatureSettingsOverride</code><br>+ <code>FeatureSettingsOverrideMask</code></td>
+                        <td><code>3</code> / <code>3</code></td>
+                        <td>关闭 Spectre（CVE-2017-5715）与 Meltdown（CVE-2017-5754）侧信道漏洞缓解措施。这些缓解在老 CPU 上确实有一定性能开销，关掉能换回一点速度；<strong>代价是降低了安全防护</strong>。这是整份补丁里唯一明确的「性能换安全」权衡项。</td>
+                    </tr>
+                    <tr>
+                        <td><code>ClearPageFileAtShutdown</code></td>
+                        <td><code>0</code></td>
+                        <td>关机时不清空页面文件。<code>0</code> 不清空，关机更快；<code>1</code> 关机前清零页面文件，属于安全取向，速度更慢。</td>
+                    </tr>
+                    <tr>
+                        <td><code>DisablePagingExecutive</code></td>
+                        <td><code>0</code></td>
+                        <td>允许内核与驱动分页到虚拟内存，<code>0</code> 是系统默认。网传改成 <code>1</code> 强制内核常驻内存提速，但只在内存充足时略有意义，内存偏小反而可能降速；新系统上基本无感。</td>
+                    </tr>
+                    <tr>
+                        <td><code>LargeSystemCache</code></td>
+                        <td><code>0</code></td>
+                        <td>系统缓存模式，<code>0</code> 为桌面默认；<code>1</code> 偏向文件服务器模式，容易与显卡、存储驱动冲突。现代系统上该项影响很小。</td>
+                    </tr>
+                    <tr>
+                        <td><code>NonPagedPoolQuota / NonPagedPoolSize</code><br><code>PagedPoolQuota / PagedPoolSize</code><br><code>SystemPages</code> / <code>SecondLevelDataCache</code></td>
+                        <td><code>0</code></td>
+                        <td>池大小、系统页表项、二级缓存等参数，<code>0</code> 表示交由系统自动管理。这些多是 32 位时代的老优化项，64 位系统上基本不起作用，写 <code>0</code> 等于默认。</td>
+                    </tr>
+                    <tr>
+                        <td><code>PhysicalAddressExtension</code></td>
+                        <td><code>1</code></td>
+                        <td>PAE 物理地址扩展，主要用于 32 位系统识别 4GB 以上内存。64 位系统上该项意义有限。</td>
+                    </tr>
+                    <tr>
+                        <td><code>SessionPoolSize</code> / <code>SessionViewSize</code></td>
+                        <td><code>4</code> / <code>0x30</code></td>
+                        <td>会话池与会话视图参数，属系统会话空间分配，一般保持默认即可。</td>
+                    </tr>
+                    <tr>
+                        <td><code>PagingFiles</code></td>
+                        <td><code>?:\pagefile.sys</code></td>
+                        <td>页面文件位置，<code>?:</code> 表示由系统自动分配盘符，具备通用性。</td>
+                    </tr>
+                    <tr>
+                        <td><code>ExistingPageFiles</code></td>
+                        <td><code>\?\C:\pagefile.sys</code></td>
+                        <td><strong>系统自动记录的当前页面文件实际路径，硬编码了 C 盘盘符。</strong>属于动态快照，每台机器盘符、位置都可能不同，写进补丁跨机器无效，建议剔除。</td>
+                    </tr>
+                    <tr>
+                        <td><code>BootId</code> / <code>BaseTime</code><br>（PrefetchParameters 子键）</td>
+                        <td>动态值</td>
+                        <td>预读取（Prefetch）自动生成的启动编号与时间戳，随每次开机变化，<strong>没有固定取值意义</strong>，不应写进补丁，建议剔除。</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="notice-warning">
+                <p><strong>安全权衡：关闭漏洞缓解不是无代价的提速。</strong><br>
+                <code>FeatureSettingsOverride=3</code> 关闭的是 Intel / AMD 侧信道漏洞的系统级缓解措施。老 CPU 上省下来的性能通常有限，而暴露在 Meltdown / Spectre 类攻击下的风险是长期的。如果这台机器联网浏览、接收他人文件，建议保留默认缓解；只有在离线、纯本地、老旧硬件跑分或特定兼容场景下，才考虑关闭。</p>
+            </div>
+
+            <h2>普适性与路径问题</h2>
+            <p>和其它从某台机器导出的注册表一样，这份补丁存在「本机私有、不可照搬」的部分：</p>
+            <ul>
+                <li><strong>硬编码盘符</strong>：<code>ExistingPageFiles</code> 写死了 <code>C:\pagefile.sys</code>，换到页面文件在 D 盘或其它目录的机器上就对不上；</li>
+                <li><strong>动态快照值</strong>：<code>BootId</code>、<code>BaseTime</code> 是当前系统的临时记录，复制到别的机器没有任何作用；</li>
+                <li><strong>默认值项</strong>：一批写 <code>0</code> 的池大小、缓存项本就是系统默认，写不写都一样，不必跟着原补丁照抄。</li>
+            </ul>
+            <div class="tip">
+                <p>本机自用备份可以保留原样；如果想整理成一份可复用的参考配置，应剔除上面三类内容，只保留真正需要显式设置的条目。下面第二份代码块就是清理后的参考版本。</p>
+            </div>
+            <div class="tip"><p>提示：在 Windows 文件资源管理器中先开启「文件扩展名」显示，否则在文件夹里直接改文件名文字时，实际后缀仍是 <code>.txt</code>，脚本或注册表文件无法被正确识别。</p></div>
+
+            <h2>原始提取内容（原样留存，供对照）</h2>
+            <p>下面是从原机器提取的原始注册表文本，仅作对照，其中包含建议剔除的动态值与硬编码路径。</p>
+<pre><code>Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management]
+"ClearPageFileAtShutdown"=dword:00000000
+"DisablePagingExecutive"=dword:00000000
+"LargeSystemCache"=dword:00000000
+"NonPagedPoolQuota"=dword:00000000
+"NonPagedPoolSize"=dword:00000000
+"PagedPoolQuota"=dword:00000000
+"PagedPoolSize"=dword:00000000
+"PagingFiles"=hex(7):3f,00,3a,00,5c,00,70,00,61,00,67,00,65,00,66,00,69,00,6c,\
+  00,65,00,2e,00,73,00,79,00,73,00,00,00,00,00
+"SecondLevelDataCache"=dword:00000000
+"SessionPoolSize"=dword:00000004
+"SessionViewSize"=dword:00000030
+"SystemPages"=dword:00000000
+"PhysicalAddressExtension"=dword:00000001
+"ExistingPageFiles"=hex(7):5c,00,3f,00,3f,00,5c,00,43,00,3a,00,5c,00,70,00,61,\
+  00,67,00,65,00,66,00,69,00,6c,00,65,00,2e,00,73,00,79,00,73,00,00,00,00,00
+"FeatureSettingsOverrideMask"=dword:00000003
+"FeatureSettingsOverride"=dword:00000003
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters]
+"BootId"=dword:0000000c
+"BaseTime"=dword:2a42d532
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\StoreParameters]</code></pre>
+
+            <h2>清理后的参考配置（建议使用这一份）</h2>
+            <p>已剔除 <code>ExistingPageFiles</code>、<code>BootId</code>、<code>BaseTime</code> 与硬编码盘符，只保留具备明确含义的条目。复制全部内容，记事本粘贴，另存为 <code>8性能补丁.reg</code>，编码选择 <strong>ANSI</strong>，双击导入后重启生效。</p>
+<pre><code>Windows Registry Editor Version 5.00
+
+; ============================================================
+; 老旧 CPU / 小内存机器 · 内存管理与漏洞缓解参考配置
+; 说明：仅保留具备明确含义的条目，已剔除系统动态值
+;       （BootId / BaseTime / ExistingPageFiles）与硬编码盘符路径。
+; ⚠ FeatureSettingsOverride=3 会关闭 Spectre / Meltdown 侧信道
+;   漏洞缓解，换取老 CPU 上的一点性能，代价是降低安全防护。
+;   联网日常使用请谨慎，不确定可保留默认（不写这两项）。
+; ============================================================
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management]
+
+; 关机时不清空页面文件（0=不清，关机更快；1=清空，更安全但更慢）
+"ClearPageFileAtShutdown"=dword:00000000
+
+; 以下两项为关闭 CPU 侧信道漏洞缓解（性能换安全，权衡项）
+"FeatureSettingsOverrideMask"=dword:00000003
+"FeatureSettingsOverride"=dword:00000003
+
+; 页面文件位置（?: 表示由系统自动分配盘符）
+"PagingFiles"=hex(7):3f,00,3a,00,5c,00,70,00,61,00,67,00,65,00,66,00,69,00,6c,\
+  00,65,00,2e,00,73,00,79,00,73,00,00,00,00,00</code></pre>
+
+            <div class="tip">
+                <p>提示：<code>FeatureSettingsOverride</code> 这两项如果不打算关闭漏洞缓解，可以整段删掉，不要写入。修改注册表前先在 <code>regedit</code> 中右键 <code>Memory Management</code> 分支 → 导出，留一份备份。</p>
+            </div>
+
+            <h2>回滚方案</h2>
+            <p>导入后如果出现异常、不稳定或想恢复缓解措施：双击之前导出的备份 <code>.reg</code> 导回即可。若要恢复漏洞缓解，把 <code>FeatureSettingsOverride</code> 设为 <code>0</code>（配合 <code>FeatureSettingsOverrideMask=3</code>），或直接删除这两个值后重启，系统会回到默认的缓解状态。</p>
+
+            <div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+        </article>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地</p>
+        </div>
+    </footer>
+
+</body>
+</html>

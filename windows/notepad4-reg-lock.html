@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>锁定 Notepad4 配置注册表 | 主权的工匠</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+        a { color: #7ec8e3; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+
+        header { border-bottom: 1px solid #333; padding: 20px 0; }
+        header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+        nav { display: flex; flex-wrap: wrap; gap: 20px; }
+        nav a { font-size: 15px; color: #aaa; }
+        nav a:hover { color: #7ec8e3; text-decoration: none; }
+
+        .article { padding: 40px 0; }
+        .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+        .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+        .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+        .article p { margin-bottom: 16px; color: #ccc; }
+        .article ul, .article ol { margin: 0 0 16px 24px; color: #ccc; }
+        .article li { margin-bottom: 8px; }
+        .article code {
+            overflow-wrap: anywhere;
+            word-break: break-all;
+            background-color: #2a2a2a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #7ec8e3;
+        }
+        .article pre {
+            background-color: #2a2a2a;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+        .article pre code { background: none; padding: 0; color: #e0e0e0; word-break: normal; overflow-wrap: normal; white-space: pre; }
+        .tip {
+            background-color: #1f2a30;
+            border-left: 3px solid #7ec8e3;
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+        .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+
+        .disclaimer {
+            background-color: #2a1a1a;
+            border: 1px solid #ff4444;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 30px 0;
+        }
+        .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+
+        footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+        footer p { font-size: 13px; color: #666; }
+
+        .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+        .back-link:hover { color: #7ec8e3; }
+
+        @media (max-width: 600px) {
+            .container { padding: 0 16px; }
+            .article { padding: 28px 0; }
+            .article h1 { font-size: 22px; }
+            .article h2 { font-size: 18px; }
+            .article p, .article li { font-size: 16px; }
+            .article pre { overflow-x: visible; }
+            .article pre code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+        }
+</style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="../index.html">首页</a>
+                <a href="../about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">← 返回首页</a>
+
+        <article class="article">
+
+            <h1>锁定 Notepad4 配置注册表，保住自定义设置</h1>
+            <div class="meta">2026-12-31 ｜ Windows 系统定制</div>
+
+            <h2>Notepad4，谁用谁知道</h2>
+            <p>Notepad4 是一款非常优秀的记事本软件，谁用谁知道。对比 Windows 系统自带记事本，差距明显：</p>
+            <ul>
+                <li>Windows 自带记事本<strong>只能撤销一步</strong>，误删内容之后几乎无法挽回；</li>
+                <li>Notepad4 支持<strong>多步撤销、重做</strong>，写东西反复修改，安全感直接拉满；</li>
+                <li>除此之外还有大量好用的特性：多标签、大文件加载、丰富编码支持、语法高亮、自定义主题字体、行号显示、列模式编辑，各种小细节妙不可言，谁用谁知道。</li>
+            </ul>
+
+            <h2>问题现象</h2>
+            <p>部分清理软件、系统优化工具，会把 Notepad4 的注册表配置当成无效垃圾项清掉。清理之后，你调好的字体、主题、标签、编码等自定义设置全部归零，恢复默认，需要重新配置一遍，非常折磨。</p>
+            <p>Notepad4 的配置保存在注册表里，可以用 <code>regini</code> 锁定这两处注册表键，阻止清理工具擅自删除、篡改软件配置。</p>
+
+            <h2>解决思路</h2>
+            <ol>
+                <li>先把 Notepad4 调整到你满意的全部自定义配置；</li>
+                <li>锁定 <code>HKCU</code> 与 <code>HKLM</code> 下的 Notepad4 注册表分支，剥夺写入与删除权限；</li>
+                <li>清理工具就无法再篡改、清除你的软件配置；</li>
+                <li>以后需要修改 Notepad4 设置之前，先按 <a href="registry-lock.html">注册表权限锁定与解锁</a> 解锁注册表；改完配置可再次运行本脚本重新锁定。</li>
+            </ol>
+
+            <div class="tip">
+                <p>本站不提供直接下载文件。请完整复制下方全部脚本代码，记事本粘贴，另存为 <code>6锁定记事本.bat</code>，编码选择 <strong>ANSI</strong>；保存后右键 bat 文件，选择「以管理员身份运行」。</p>
+            </div>
+            <div class="tip"><p>提示：在 Windows 文件资源管理器中先开启「文件扩展名」显示，否则在文件夹里直接改文件名文字时，实际后缀仍是 <code>.txt</code>，脚本或注册表文件无法被正确识别。</p></div>
+
+            <h2>脚本源码</h2>
+            <pre><code>@echo off
+title 终极锁定 Notepad4 注册表权限
+color 0C
+
+echo =========================================
+echo    正在终极锁定 Notepad4 注册表权限...
+echo    (剥夺写入权限，仅保留读取)
+echo =========================================
+
+:: 创建临时权限配置文件
+:: 权限代码 [2 8 19] 代表：Everyone(读取), 普通用户(读取), SYSTEM(读取)
+:: 彻底剥夺了 Administrators 和 Everyone 的写入/修改权限
+echo HKEY_CURRENT_USER\Software\Notepad4 [2 8 19] &gt; "%temp%\lock_notepad.txt"
+echo HKEY_LOCAL_MACHINE\SOFTWARE\Notepad4 [2 8 19] &gt;&gt; "%temp%\lock_notepad.txt"
+
+:: 执行权限锁定
+regini "%temp%\lock_notepad.txt" &gt;nul 2&gt;&amp;1
+del "%temp%\lock_notepad.txt" &gt;nul 2&gt;&amp;1
+
+echo.
+echo =========================================
+echo    Notepad4 注册表权限已彻底锁定！
+echo =========================================
+echo 现在清理软件和系统更新都无法再篡改它了。
+pause</code></pre>
+
+            <h2>使用注意事项</h2>
+            <ul>
+                <li>⚠️ 一定要<strong>先把 Notepad4 所有参数调好，再运行锁定脚本</strong>；锁定之后软件自身都无法保存设置；</li>
+                <li>当你需要改动字体、主题等选项时，必须先执行解锁脚本，修改完成后再重新锁定；</li>
+                <li>验证：锁定后打开注册表，尝试删除 Notepad4 下的键值，提示拒绝访问即为成功。</li>
+            </ul>
+
+
+            <div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+
+        </article>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地</p>
+        </div>
+    </footer>
+
+</body>
+</html>

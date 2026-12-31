@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鸿蒙 3.0 个性化定制清单 | 主权的工匠</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+        background-color: #1a1a1a; color: #e0e0e0; line-height: 1.8;
+    }
+    a { color: #7ec8e3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid #333; padding: 20px 0; }
+    header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { font-size: 15px; color: #aaa; }
+    nav a:hover { color: #7ec8e3; text-decoration: none; }
+    .article { padding: 40px 0; }
+    .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+    .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+    .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+    .article p { margin-bottom: 16px; color: #ccc; }
+    .article ul, .article ol { margin: 0 0 16px 24px; color: #ccc; }
+    .article li { margin-bottom: 8px; }
+    .article code {
+        overflow-wrap: anywhere; word-break: break-all;
+        background-color: #2a2a2a; padding: 2px 6px; border-radius: 4px;
+        font-size: 14px; color: #7ec8e3;
+    }
+    .article pre { background-color: #2a2a2a; padding: 16px; border-radius: 8px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: #e0e0e0; word-break: normal; overflow-wrap: normal; white-space: pre; }
+    .tip { background-color: #1f2a30; border-left: 3px solid #7ec8e3; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+    .notice-warning { background-color: #2a1a1a; border-left: 3px solid #ff4444; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .notice-warning p { margin: 0; font-size: 14px; color: #ff8888; }
+    .disclaimer { background-color: #2a1a1a; border: 1px solid #ff4444; border-radius: 8px; padding: 16px 20px; margin: 30px 0; }
+    .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+    footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+    footer p { font-size: 13px; color: #666; }
+    .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+    .back-link:hover { color: #7ec8e3; }
+    @media (max-width: 600px) {
+        .article h1 { font-size: 22px; }
+        .article p, .article li { font-size: 16px; }
+        nav a { margin-left: 16px; }
+        .article pre { overflow-x: visible; }
+        .article pre code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+    }
+</style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="../index.html">首页</a>
+                <a href="../about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">← 返回首页</a>
+
+        <article class="article">
+            <h1>鸿蒙 3.0 个性化定制清单</h1>
+            <div class="meta">2026-12-31 ｜ 安卓系统打磨</div>
+
+            <h2>这一页做什么</h2>
+            <p>以 <strong>华为（huawei）</strong> 系统为例，整理一份开箱后的组件精简清单：通过 ADB 逐条卸载或禁用预装、后台推送、互相唤醒与用不到的系统组件，把手机的控制权尽量收回到自己手上。以下清单以 <strong>鸿蒙 3.0</strong> 实测为准，其他版本仅供参考。</p>
+
+            <div class="notice-warning">
+                <p><strong>先看清楚：</strong>这些命令属于高风险系统操作。被卸载/禁用的组件可能影响通话、短信、相机、支付、指纹、蓝牙、Wi‑Fi 等基础功能。固件版本不同，包名也会变化，照搬可能导致功能失效。动手前建议先备份手机数据，并了解如何恢复。</p>
+            </div>
+
+            <h2>使用前提</h2>
+            <ul>
+                <li>在 <strong>Windows 电脑</strong>上安装好 ADB 工具，手机开启「开发者选项 → USB 调试」，用数据线连接并授权。</li>
+                <li>本页脚本是 <strong>在电脑侧经 ADB 下发</strong> 的批处理，不是在手机上直接运行；原始文件为批处理，这里手动改成了 <code>.txt</code> 方便预览。</li>
+                <li>需要用时，把下面代码块内容另存为文本，再把后缀名 <code>.txt</code> 改为 <code>.bat</code>，在电脑上以普通权限运行即可。</li>
+            </ul>
+
+            <div class="tip">
+                <p>提示：在 Windows 文件资源管理器中先开启「文件扩展名」显示，否则只改文件名文字，实际后缀仍是 <code>.txt</code>，脚本无法运行。</p>
+            </div>
+
+            <h2>完整命令清单（案例脚本）</h2>
+            <p>下面是实测使用的原始命令，逐条对应一个包名。请先对照自己的机型与版本，确认不需要该组件后再执行；不确定的包名宁可保留。</p>
+            <pre><code>adb shell pm uninstall --user 0 com.android.gallery3d
+adb shell pm uninstall --user 0 com.huawei.powergenie
+adb shell pm uninstall --user 0 com.huawei.android.UEInfoCheck
+adb shell pm uninstall --user 0 com.huawei.dmsdp
+adb shell pm uninstall --user 0 com.huawei.msdp
+adb shell pm uninstall --user 0 com.huawei.android.instantshare
+adb shell pm uninstall --user 0 com.android.stk
+adb shell pm uninstall --user 0 com.huawei.motionservice
+adb shell pm uninstall --user 0 com.huawei.ohos.inputmethod
+adb shell pm uninstall --user 0 com.huawei.distributedpasteboard
+adb shell pm uninstall --user 0 com.huawei.ohos.videoeditor
+adb shell pm uninstall --user 0 com.huawei.browser.fa
+adb shell pm uninstall --user 0 com.huawei.music.local
+adb shell pm uninstall --user 0 com.huawei.himovie.local
+adb shell pm uninstall --user 0 com.huawei.ohos.security.privacycenter
+adb shell pm uninstall --user 0 com.huawei.security.privacycenter
+adb shell pm uninstall --user 0 com.huawei.wallet.facard
+adb shell pm uninstall --user 0 com.huawei.securitymgr
+adb shell pm uninstall --user 0 com.huawei.android.findmyphone
+adb shell pm uninstall --user 0 com.android.printspooler
+adb shell pm uninstall --user 0 com.huawei.spaceservice
+adb shell pm uninstall --user 0 com.huawei.phoneservice
+adb shell pm uninstall --user 0 com.android.emergency
+adb shell pm uninstall --user 0 com.android.companiondevicemanager
+adb shell pm uninstall --user 0 com.huawei.android.projectmenu
+adb shell pm uninstall --user 0 com.android.managedprovisioning
+adb shell pm uninstall --user 0 com.huawei.assetsync
+adb shell pm uninstall --user 0 com.huawei.assetsyncservice
+adb shell pm uninstall --user 0 com.huawei.rcsserviceapplication
+adb shell pm uninstall --user 0 com.huawei.featurelayer.featureframework
+adb shell pm uninstall --user 0 com.huawei.featurelayer.sharedfeature.map
+adb shell pm uninstall --user 0 com.huawei.himovie
+adb shell pm uninstall --user 0 com.huawei.deviceauth
+adb shell pm uninstall --user 0 com.huawei.wallet
+adb shell pm uninstall --user 0 com.huawei.android.hsf
+adb shell pm uninstall --user 0 com.huawei.magazine
+adb shell pm uninstall --user 0 com.huawei.pengine
+adb shell pm uninstall --user 0 com.huawei.intelligent
+adb shell pm uninstall --user 0 com.huawei.hiai
+adb shell pm uninstall --user 0 com.huawei.contentsensor
+adb shell pm uninstall --user 0 com.bjbyhd.screenreader_huawei
+adb shell pm uninstall --user 0 com.huawei.printservice
+adb shell pm uninstall --user 0 com.huawei.browser
+adb shell pm uninstall --user 0 com.huawei.fastapp
+adb shell pm uninstall --user 0 com.android.keychain
+adb shell pm uninstall --user 0 com.huawei.smartlocation
+adb shell pm uninstall --user 0 com.huawei.videoeditor
+adb shell pm uninstall --user 0 com.huawei.trustcircle
+adb shell pm uninstall --user 0 com.huawei.iconnect
+adb shell pm uninstall --user 0 com.android.inputdevices
+adb shell pm uninstall --user 0 com.huawei.nb.service
+adb shell pm uninstall --user 0 com.huawei.skytone
+adb shell pm uninstall --user 0 com.huawei.bluetooth
+adb shell pm uninstall --user 0 com.android.dreams.phototable
+adb shell pm uninstall --user 0 com.huawei.android.pushagent
+adb shell pm uninstall --user 0 com.android.externalstorage
+adb shell pm uninstall --user 0 com.android.documentsui
+adb shell pm uninstall --user 0 com.huawei.remotepassword
+adb shell pm uninstall --user 0 com.huawei.wallet.sdk.walletsdk
+adb shell pm uninstall --user 0 com.huawei.android.wfdft
+adb shell pm uninstall --user 0 com.huawei.regservice
+adb shell pm uninstall --user 0 com.android.proxyhandler
+adb shell pm uninstall --user 0 com.android.pacprocessor
+adb shell pm uninstall --user 0 com.android.printservice.recommendation
+adb shell pm uninstall --user 0 com.iflytek.speechsuite
+adb shell pm uninstall --user 0 com.huawei.hidisk
+adb shell pm uninstall --user 0 com.huawei.hicloud
+adb shell pm uninstall --user 0 com.android.mms.service
+adb shell pm uninstall --user 0 com.huawei.recsys
+adb shell pm uninstall --user 0 com.huawei.nearby
+adb shell pm uninstall --user 0 com.huawei.android.airsharing
+adb shell pm uninstall --user 0 com.huawei.wifiprobqeservice
+adb shell pm uninstall --user 0 com.huawei.fido.uafclient
+adb shell pm uninstall --user 0 com.android.captiveportallogin
+adb shell pm uninstall --user 0 com.huawei.languagedownloader
+adb shell pm uninstall --user 0 com.huawei.hff
+adb shell pm uninstall --user 0 com.android.ons
+adb shell pm uninstall --user 0 com.android.cellbroadcastreceiver
+adb shell pm uninstall --user 0 com.huawei.behaviorauth
+adb shell pm uninstall --user 0 com.huawei.hilink.framework
+adb shell pm uninstall --user 0 com.huawei.coauthservice
+adb shell pm uninstall --user 0 com.huawei.hwpanpayservice
+adb shell pm uninstall --user 0 com.huawei.trustspace
+adb shell pm uninstall --user 0 com.huawei.android.FloatTasks
+adb shell pm uninstall --user 0 com.android.mediacenter
+adb shell pm uninstall --user 0 com.huawei.hwvoipservice
+adb shell pm uninstall --user 0 com.huawei.bd
+adb shell pm uninstall --user 0 com.android.documentsui
+adb shell pm uninstall --user 0 com.huawei.nb.service
+adb shell pm uninstall --user 0 com.huawei.contentsensor
+adb shell pm uninstall --user 0 com.huawei.hiaction
+adb shell pm uninstall --user 0 com.huawei.android.chr
+adb shell pm uninstall --user 0 com.huawei.search
+adb shell pm uninstall --user 0 com.huawei.hwdetectrepair
+adb shell pm uninstall --user 0 com.huawei.hiai
+adb shell pm uninstall --user 0 com.huawei.hitouch
+adb shell pm uninstall --user 0 com.huawei.hbs.framework
+adb shell pm uninstall --user 0 com.android.pacprocessor
+adb shell pm uninstall --user 0 com.huawei.mmitest
+adb shell pm uninstall --user 0 com.huawei.vassistant
+adb shell pm uninstall --user 0 com.android.backupconfirm
+adb shell pm uninstall --user 0 com.android.cts.ctsshim
+adb shell pm uninstall --user 0 com.android.cts.priv.ctsshim
+adb shell pm uninstall --user 0 com.huawei.hiview
+adb shell pm uninstall --user 0 com.huawei.hiviewtunnel
+adb shell pm uninstall --user 0 com.huawei.ohos.hiwindow
+adb shell pm uninstall --user 0 com.huawei.android.hsf
+adb shell pm uninstall --user 0 com.android.onetimeinitializer
+adb shell pm uninstall --user 0 com.android.mtp
+adb shell pm uninstall --user 0 android.ext.shared
+adb shell pm uninstall --user 0 android.ext.services
+adb shell pm uninstall --user 0 com.huawei.arengine.service
+adb shell pm uninstall --user 0 com.huawei.gameassistant
+adb shell pm uninstall --user 0 com.hihonor.quickgame
+adb shell pm uninstall --user 0 com.android.bluetoothmidiservice
+adb shell pm uninstall --user 0 com.huawei.multimedia.audioengine
+adb shell pm uninstall --user 0 com.android.calllogbackup
+adb shell pm uninstall --user 0 com.huawei.ca
+adb shell pm uninstall --user 0 com.huawei.android.AutoRegSms
+adb shell pm uninstall --user 0 com.huawei.android.hsf
+adb shell pm uninstall --user 0 com.android.systemui.overlay
+adb shell pm uninstall --user 0 com.android.frameworkres.overlay
+adb shell pm uninstall --user 0 com.huawei.hwstartupguide
+adb shell pm uninstall --user 0 com.android.bluetoothmidiservice
+adb shell pm uninstall --user 0 com.android.frameworkhwext.honor
+adb shell pm uninstall --user 0 com.android.sharedstoragebackup
+adb shell pm uninstall --user 0 com.huawei.securitypluginbase
+adb shell pm uninstall --user 0 com.huawei.hwasm
+adb shell pm uninstall --user 0 com.huawei.powergenie
+adb shell pm uninstall --user 0 com.huawei.iaware
+adb shell pm uninstall --user 0 com.android.wallpaper.livepicker
+adb shell pm uninstall --user 0 com.huawei.android.pushagent
+adb shell pm uninstall --user 0 com.huawei.android.karaoke
+adb shell pm uninstall --user 0 com.huawei.profile
+adb shell pm uninstall --user 0 com.huawei.camerakit.impl
+adb shell pm uninstall --user 0 com.huawei.hwpolicyservice
+adb shell pm uninstall --user 0 com.huawei.trustagent
+adb shell pm uninstall --user 0 com.huawei.hicard
+adb shell pm uninstall --user 0 com.android.wallpapercropper
+adb shell pm uninstall --user 0 com.sohu.sohuvideo.emplayer
+adb shell pm uninstall --user 0 com.huawei.himovie.partner1
+adb shell pm uninstall --user 0 com.huawei.himovie.partner2
+adb shell pm uninstall --user 0 com.tencent.qqlivehuawei
+adb shell pm uninstall --user 0 com.huawei.hwid
+adb shell pm uninstall --user 0 com.huawei.hiviewtunnel
+adb shell pm uninstall --user 0 com.huawei.featurelayer.featureframework
+adb shell pm uninstall --user 0 com.android.frameworkres.overlay
+adb shell pm uninstall --user 0 com.huawei.synergy
+adb shell pm uninstall --user 0 com.android.htmlviewer
+adb shell pm uninstall --user 0 com.huawei.securityserver
+adb shell pm uninstall --user 0 com.android.providers.downloads
+adb shell pm uninstall --user 0 com.huawei.hms.dupdateengine
+adb shell pm uninstall --user 0 com.huawei.secime
+adb shell pm uninstall --user 0 com.huawei.hwdiagnosis
+adb shell pm uninstall --user 0 com.huawei.onehopsvchost
+adb shell pm uninstall --user 0 com.huawei.airlink
+adb shell pm uninstall --user 0 com.android.providers.downloads.ui
+adb shell pm uninstall --user 0 com.huawei.phoneservice.overlay
+adb shell pm uninstall --user 0 com.baidu.input_huawei
+adb shell pm uninstall --user 0 com.huawei.devicegroupmanage
+adb shell pm uninstall --user 0 com.huawei.hicar
+adb shell pm uninstall --user 0 com.huawei.onehopsvcclient
+adb shell pm uninstall --user 0 com.huawei.contacts.sync
+adb shell pm uninstall --user 0 com.huawei.trustedthingsauth
+adb shell pm uninstall --user 0 com.huawei.ohos.suggestion.overlay
+adb shell pm uninstall --user 0 com.huawei.def
+adb shell pm uninstall --user 0 com.huawei.ohos.search
+adb shell pm uninstall --user 0 com.huawei.distributed.kms
+adb shell pm uninstall --user 0 com.android.wallpaperbackup
+adb shell pm uninstall --user 0 com.huawei.ohos.health
+adb shell pm uninstall --user 0 com.huawei.pcassistant
+adb shell pm uninstall --user 0 com.huawei.ohos.suggestion
+adb shell pm uninstall --user 0 com.huawei.ohos.suggestion.hm.overlay
+adb shell pm uninstall --user 0 com.huawei.searchservice
+adb shell pm uninstall --user 0 com.huawei.ohos.famanager
+adb shell pm uninstall --user 0 com.huawei.ohos.photos
+adb shell pm uninstall --user 0 com.huawei.ohos.camera
+adb shell pm uninstall --user 0 com.huawei.filemanager
+adb shell pm uninstall --user 0 com.huawei.mdm.overlay
+adb shell pm uninstall --user 0 com.huawei.android.thememanager
+adb shell pm uninstall --user 0 com.huawei.devicemanager
+adb shell pm uninstall --user 0 com.huawei.mediacontroller
+adb shell pm uninstall --user 0 com.huawei.screenrecorder
+adb shell pm uninstall --user 0 com.huawei.audioaccessorymanager
+adb shell pm uninstall --user 0 com.huawei.hwdockbar
+adb shell pm uninstall --user 0 com.huawei.controlcenter
+adb shell pm uninstall --user 0 com.huawei.android.hwupgradeguide
+adb shell pm uninstall --user 0 com.huawei.numberidentity
+adb shell pm uninstall --user 0 com.android.networkstack.permissionconfig
+adb shell pm uninstall --user 0 com.android.internal.systemui.navbar.gestural
+adb shell pm uninstall --user 0 com.huawei.android.hwaps
+adb shell pm uninstall --user 0 com.android.statementservice
+adb shell pm disable-user com.huawei.lbs
+adb shell pm disable-user com.huawei.systemserver
+adb shell pm disable-user com.huawei.android.hwouc
+adb shell pm disable-user com.android.providers.userdictionary
+adb shell pm disable-user com.android.internal.systemui.navbar.gestural
+adb shell pm disable-user com.android.providers.userdictionary
+adb shell pm disable-user com.huawei.parentcontrol
+adb shell pm disable-user com.android.providers.downloads
+adb shell pm disable-user com.android.providers.userdictionary</code></pre>
+
+            <h2>恢复方法</h2>
+            <ul>
+                <li>被 <code>pm uninstall --user 0</code> 卸载的包，可尝试恢复：<code>adb shell pm install-existing --user 0 包名</code></li>
+                <li>被 <code>pm disable-user</code> 禁用的包，可重新启用：<code>adb shell pm enable-user 0 包名</code></li>
+                <li>最稳妥的整体还原方式：备份手机数据后恢复出厂设置，被用户空间卸载的预装组件一般会重新安装回来。</li>
+            </ul>
+
+            <h2>几点提醒</h2>
+            <ul>
+                <li>执行后若提示 <code>Failure</code>，多数情况是该包在当前固件上不存在或已被移除，可忽略，不必强行重试。</li>
+                <li>清单只做用户空间（<code>--user 0</code>）层面的卸载/禁用，没有动系统分区；但具体影响仍以实测为准。</li>
+                <li>分享而已，萝卜白菜各有所爱，按需取舍。</li>
+            </ul>
+        
+<div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+        </article>
+    </div>
+
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地 &middot; Built by hand &middot; No trackers</p>
+        </div>
+    </footer>
+
+</body>
+</html>

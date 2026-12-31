@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python3 环境部署与虚拟环境 | 主权的工匠</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+        background-color: #1a1a1a; color: #e0e0e0; line-height: 1.8;
+    }
+    a { color: #7ec8e3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid #333; padding: 20px 0; }
+    header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { font-size: 15px; color: #aaa; }
+    nav a:hover { color: #7ec8e3; text-decoration: none; }
+    .article { padding: 40px 0; }
+    .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+    .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+    .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+    .article p { margin-bottom: 16px; color: #ccc; }
+    .article ul, .article ol { margin: 0 0 16px 24px; color: #ccc; }
+    .article li { margin-bottom: 8px; }
+    .article code {
+        overflow-wrap: anywhere; word-break: break-all;
+        background-color: #2a2a2a; padding: 2px 6px; border-radius: 4px;
+        font-size: 14px; color: #7ec8e3;
+    }
+    .article pre { background-color: #2a2a2a; padding: 16px; border-radius: 8px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: #e0e0e0; word-break: normal; overflow-wrap: normal; white-space: pre; }
+    .tip { background-color: #1f2a30; border-left: 3px solid #7ec8e3; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+    .notice-warning { background-color: #2a1a1a; border-left: 3px solid #ff4444; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .notice-warning p { margin: 0; font-size: 14px; color: #ff8888; }
+    .disclaimer { background-color: #2a1a1a; border: 1px solid #ff4444; border-radius: 8px; padding: 16px 20px; margin: 30px 0; }
+    .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+    footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+    footer p { font-size: 13px; color: #666; }
+    .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+    .back-link:hover { color: #7ec8e3; }
+    @media (max-width: 600px) {
+        .article h1 { font-size: 22px; }
+        .article p, .article li { font-size: 16px; }
+        nav a { margin-left: 16px; }
+        .article pre { overflow-x: visible; }
+        .article pre code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+    }
+</style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="../index.html">首页</a>
+                <a href="../about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">← 返回首页</a>
+
+        <article class="article">
+            <h1>Python3 环境部署与虚拟环境</h1>
+            <div class="meta">2026-12-31 ｜ Linux &amp; Python</div>
+
+        <div class="tip"><p>本栏目为纯小白入门的零散资料，内容较杂，后续会逐步整理。以下命令按小节在 PowerShell 或 WSL-Ubuntu 中执行。</p></div>
+
+        <h2>一、PowerShell 下安装 WSL 2</h2>
+        <p>以管理员身份打开 PowerShell，启用 Windows 功能，完成后重启电脑：</p>
+<pre><code>dism.exe /online /enable-feature /featurename:Microsoft-Windows-Subsystem-Linux /all /norestart
+dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart</code></pre>
+        <p>重启后安装官方 x64 内核更新包（<a href="https://aka.ms/wsl2kernel" target="_blank" rel="noopener">aka.ms/wsl2kernel</a>），再设置默认版本并安装发行版：</p>
+<pre><code>wsl --set-default-version 2
+wsl --list --online
+wsl --install -d Ubuntu</code></pre>
+
+        <h2>二、安装 Python 3 与配套工具</h2>
+<pre><code>sudo apt update
+sudo apt install python3 python3-pip python3-venv -y</code></pre>
+        <p>安装完成后用 <code>python3 --version</code> 验证；PowerShell 中 <code>wsl -l -v</code> 确认 Ubuntu 对应 VERSION 列为 2。</p>
+
+        <h2>三、安装多版本 Python（deadsnakes）</h2>
+        <p>先添加第三方源，再按需安装指定版本（示例 3.13）：</p>
+<pre><code>sudo apt update
+sudo apt install software-properties-common -y
+sudo add-apt-repository ppa:deadsnakes/ppa -y
+sudo apt update
+sudo apt install python3.13 -y
+python3.13 --version</code></pre>
+
+        <h2>四、虚拟环境（推荐）</h2>
+        <p>新版本 Ubuntu 对系统 Python 做了保护，装第三方包优先放进虚拟环境：</p>
+<pre><code>python3 -m venv myenv
+source myenv/bin/activate
+pip install colorama</code></pre>
+        <p>临时绕过（不推荐长期使用）：<code>python3 -m pip install 包名 --break-system-packages</code>。每开一个新终端都需要重新 <code>source myenv/bin/activate</code>；嫌麻烦可在 <code>~/.bashrc</code> 末尾加一行自动激活。</p>
+
+        <h2>五、颜色与音频库</h2>
+        <p>若 REPL 不显示颜色，先检查环境变量：<code>echo $PYTHON_COLORS</code>、<code>echo $NO_COLOR</code>、<code>echo $PYTHON_BASIC_REPL</code>，有值就 <code>unset</code> 后重试。</p>
+        <p>音频库三选一，按老师代码里 <code>import</code> 的选择安装：</p>
+<pre><code># playsound
+sudo apt install libgstreamer1.0-0 gstreamer1.0-plugins-base
+python3 -m pip install playsound
+
+# simpleaudio
+sudo apt install libasound2-dev
+python3 -m pip install simpleaudio
+
+# pygame
+python3 -m pip install pygame</code></pre>
+        <p>验证是否装到正确的 Python 下：<code>python3 -c "import colorama; print(colorama.__version__)"</code>。装库和跑脚本必须用同一个 Python，统一用 <code>python3.x -m pip install</code> 最保险。声音在 SSH/未配声卡的虚拟机里可能放不出来，颜色不受影响。</p>
+
+        <h2>六、WSLg 音频与命令行播放</h2>
+        <p>先确保 WSLg 最新：<code>wsl --update</code>。进入 Ubuntu 后安装音频工具：</p>
+<pre><code>sudo apt update
+sudo apt install -y pulseaudio-utils libasound2-plugins alsa-utils
+export PULSE_SERVER=unix:/mnt/wslg/PulseServer
+paplay "/mnt/c/Windows/Media/Windows Ding.wav" </code></pre>
+        <p>常用播放命令：<code>paplay</code>（WAV/OGG，最快最省）、<code>ffplay -nodisp -autoexit 文件</code>（MP3/WAV/FLAC/OGG 均可）、<code>aplay</code>（WAV）。<code>ffplay</code> 参数：<code>-volume 50</code> 音量、<code>-loop 0</code> 无限循环、<code>-ss 30</code> 从 30 秒起、<code>-t 5</code> 只播 5 秒；播放中按 q 退出、空格暂停。文件名含空格要加引号。</p>
+    
+<div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+        </article>
+    </div>
+
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地 &middot; Built by hand &middot; No trackers</p>
+        </div>
+    </footer>
+
+</body>
+</html>

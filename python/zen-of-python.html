@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python 之禅（The Zen of Python） | 主权的工匠</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+        background-color: #1a1a1a; color: #e0e0e0; line-height: 1.8;
+    }
+    a { color: #7ec8e3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid #333; padding: 20px 0; }
+    header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { font-size: 15px; color: #aaa; }
+    nav a:hover { color: #7ec8e3; text-decoration: none; }
+    .article { padding: 40px 0; }
+    .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+    .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+    .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+    .article p { margin-bottom: 16px; color: #ccc; }
+    .article ul, .article ol { margin: 0 0 16px 24px; color: #ccc; }
+    .article li { margin-bottom: 8px; }
+    .article code {
+        overflow-wrap: anywhere; word-break: break-all;
+        background-color: #2a2a2a; padding: 2px 6px; border-radius: 4px;
+        font-size: 14px; color: #7ec8e3;
+    }
+    .article pre { background-color: #2a2a2a; padding: 16px; border-radius: 8px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: #e0e0e0; word-break: normal; overflow-wrap: normal; white-space: pre; }
+    .tip { background-color: #1f2a30; border-left: 3px solid #7ec8e3; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+    .notice-warning { background-color: #2a1a1a; border-left: 3px solid #ff4444; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .notice-warning p { margin: 0; font-size: 14px; color: #ff8888; }
+    .disclaimer { background-color: #2a1a1a; border: 1px solid #ff4444; border-radius: 8px; padding: 16px 20px; margin: 30px 0; }
+    .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+    footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+    footer p { font-size: 13px; color: #666; }
+    .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+    .back-link:hover { color: #7ec8e3; }
+    @media (max-width: 600px) {
+        .article h1 { font-size: 22px; }
+        .article p, .article li { font-size: 16px; }
+        nav a { margin-left: 16px; }
+        .article pre { overflow-x: visible; }
+        .article pre code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+    }
+</style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="../index.html">首页</a>
+                <a href="../about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">← 返回首页</a>
+
+        <article class="article">
+            <h1>Python 之禅（The Zen of Python）</h1>
+            <div class="meta">2026-12-31 ｜ Linux &amp; Python</div>
+
+        <h2>Python 之禅</h2>
+        <p>在 Python 交互环境里输入 <code>import this</code>，就会打印出 Tim Peters 总结的「Python 之禅」，是这份语言背后的设计哲学。下面附上中英对照，方便查阅。</p>
+        <div class="tip"><p>本栏目为纯小白入门的零散资料，内容较杂，后续会逐步整理。</p></div>
+        <ol>
+                <li><em>Beautiful is better than ugly.</em><br>优美胜于丑陋。</li>
+                <li><em>Explicit is better than implicit.</em><br>明了胜于隐晦。</li>
+                <li><em>Simple is better than complex.</em><br>简洁胜于复杂。</li>
+                <li><em>Complex is better than complicated.</em><br>复杂胜于繁乱。</li>
+                <li><em>Flat is better than nested.</em><br>扁平胜于嵌套。</li>
+                <li><em>Sparse is better than dense.</em><br>宽松胜于紧凑。</li>
+                <li><em>Readability counts.</em><br>可读性至关重要。</li>
+                <li><em>Special cases aren't special enough to break the rules.</em><br>特例不足以打破规则。</li>
+                <li><em>Although practicality beats purity.</em><br>尽管实用性高于纯粹性。</li>
+                <li><em>Errors should never pass silently.</em><br>错误不应默默溜走。</li>
+                <li><em>Unless explicitly silenced.</em><br>除非明确静默处理。</li>
+                <li><em>In the face of ambiguity, refuse the temptation to guess.</em><br>遇到歧义，不要试图猜测。</li>
+                <li><em>There should be one-- and preferably only one --obvious way to do it.</em><br>最好有一种——也最好只有一种——显而易见的做法。</li>
+                <li><em>Although that way may not be obvious at first unless you're Dutch.</em><br>尽管这条路一开始并不直观，除非你是荷兰人。</li>
+                <li><em>Now is better than never.</em><br>着手去做，总比永远不做好。</li>
+                <li><em>Although never is often better than *right* now.</em><br>但仓促行事，往往不如不做。</li>
+                <li><em>If the implementation is hard to explain, it's a bad idea.</em><br>如果一段代码难以解释，那它就是糟糕的方案。</li>
+                <li><em>If the implementation is easy to explain, it may be a good idea.</em><br>如果一段代码易于解释，那它或许是个好方案。</li>
+                <li><em>Namespaces are one honking great idea -- let's do more of those!</em><br>命名空间真是个了不起的想法——多多善用！</li>
+        </ol>
+
+        <h2>附：WSL 日常维护命令</h2>
+        <p>顺手记录常用的系统更新、清理与磁盘回收命令，在 WSL 或 PowerShell 中按需执行：</p>
+<pre><code>sudo apt update
+sudo apt upgrade -y
+sudo apt autoremove -y
+sudo apt clean
+df -h
+sudo fstrim -av
+
+# 以下在 Windows PowerShell 中执行
+wsl --version
+wsl -l -v
+wsl --shutdown
+wsl --manage Ubuntu-24.04 --compact
+wsl --manage Ubuntu --set-sparse true</code></pre>
+        <p>发行版名称（如 <code>Ubuntu-24.04</code>）请以 <code>wsl -l -v</code> 的实际输出为准。</p>
+    
+<div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+        </article>
+    </div>
+
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地 &middot; Built by hand &middot; No trackers</p>
+        </div>
+    </footer>
+
+</body>
+</html>
