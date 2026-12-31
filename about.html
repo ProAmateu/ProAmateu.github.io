@@ -1,40 +1,119 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>关于 &middot; 主权的工匠</title>
-<meta name="description" content="这个站是谁做的、为什么做、能给你带来什么。">
-<link rel="stylesheet" href="assets/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于 | 主权的工匠</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+        background-color: #1a1a1a; color: #e0e0e0; line-height: 1.8;
+    }
+    a { color: #7ec8e3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid #333; padding: 20px 0; }
+    header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { font-size: 15px; color: #aaa; }
+    nav a:hover { color: #7ec8e3; text-decoration: none; }
+    .article { padding: 40px 0; }
+    .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+    .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+    .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+    .article p { margin-bottom: 16px; color: #ccc; }
+    .article ul, .article ol { margin: 0 0 16px 24px; color: #ccc; }
+    .article li { margin-bottom: 8px; }
+    .article code {
+        overflow-wrap: anywhere; word-break: break-all;
+        background-color: #2a2a2a; padding: 2px 6px; border-radius: 4px;
+        font-size: 14px; color: #7ec8e3;
+    }
+    .article pre { background-color: #2a2a2a; padding: 16px; border-radius: 8px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: #e0e0e0; word-break: normal; overflow-wrap: normal; white-space: pre; }
+    .tip { background-color: #1f2a30; border-left: 3px solid #7ec8e3; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+    .notice-warning { background-color: #2a1a1a; border-left: 3px solid #ff4444; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .notice-warning p { margin: 0; font-size: 14px; color: #ff8888; }
+    .disclaimer { background-color: #2a1a1a; border: 1px solid #ff4444; border-radius: 8px; padding: 16px 20px; margin: 30px 0; }
+    .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+    footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+    footer p { font-size: 13px; color: #666; }
+    .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+    .back-link:hover { color: #7ec8e3; }
+    @media (max-width: 600px) {
+        .article h1 { font-size: 22px; }
+        .article p, .article li { font-size: 16px; }
+        nav a { margin-left: 16px; }
+        .article pre { overflow-x: visible; }
+        .article pre code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+    }
+</style>
 </head>
 <body>
-<div class="topbar"><div class="wrap">
-<a class="brand" href="index.html">zhu__<span class="dot">.</span>work<span class="dot"> | </span>主权的工匠</a>
-<nav class="nav"><a class="" href="index.html">首页</a><a class="on" href="about.html">关于</a></nav>
-</div></div>
 
-<article class="post">
-<h1>关于这个站</h1>
-<div class="art-meta">zhu__.work &middot; 一个人的技术自留地</div>
-<p class="lead">初衷很简单：把折腾出来的经验写下来，一方面自己以后好查，另一方面——如果同样受够了这些破事的你路过，能少走点弯路。</p>
-<h2>我是谁</h2>
-<p>平时的一线身份，是一名工程领域的执业者：手上有<strong>一级建造师（多个专业）、监理工程师、造价工程师</strong>等执业资格，同时也是若干<strong>企业库、政府库、专家库</strong>的成员。</p>
-<p>工作之外，我是一个对&ldquo;设备到底听谁的&rdquo;这件事格外较真的人。用 Windows、用安卓，我受不了软件厂商把系统当成自家后花园——偷偷写自启、乱改注册表、后台遥测上报。于是我开始一项一项地，把该锁的锁死、该禁的禁掉。</p>
-<h2>这个站放什么</h2>
-<ul>
-  <li><strong>Windows 系统定制</strong>：注册表权限锁定、防篡改、遥测与自启管控、清理软件对抗记录。</li>
-  <li><strong>安卓手机打磨</strong>：各品牌开箱必做清单、后台与权限梳理、去广告与自启拦截。</li>
-  <li><strong>工程实战</strong>（逐步扩展）：方法论、实战案例、工具与效率——把专业积累也沉淀成可复用的东西。</li>
-</ul>
-<h2>三条原则</h2>
-<ol>
-  <li><strong>真实可复现。</strong> 每篇都写清楚：问题、思路、方案、验证结果，能直接上手。</li>
-  <li><strong>先备份，先测试，再动手。</strong> 尤其涉及注册表和权限，每个人的环境不同，照搬有风险。</li>
-  <li><strong>免费公开。</strong> 技术心得本就该流动。若某天要引入深度付费内容，也一定建立在大量免费干货之上。</li>
-</ol>
-<div class="callout">如果你也想夺回自己设备的&ldquo;主权&rdquo;，或者在工程领域有交流需求，欢迎在文章下方留言，或未来通过站内方式联系我。同频的人，圈子自然会有门槛——这既是保护读者，也是保护愿意把经验写出来的作者。</div>
-<a class="backlink" href="index.html">&larr; 返回首页</a>
-</article>
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="about.html">关于</a>
+            </nav>
+        </div>
+    </header>
 
-<footer><div class="wrap"><span>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地</span><span>Built by hand &middot; No trackers</span></div></footer>
-</body></html>
+    <div class="container">
+        <a href="index.html" class="back-link">← 返回首页</a>
+
+        <article class="article">
+            <h1>关于这个站</h1>
+            <p><code>zhu__.work</code> · 一个人的技术自留地</p>
+            <p>初衷很简单：把折腾出来的经验写下来，一方面自己以后好查，另一方面——如果同样受够了这些破事的你路过，能少走点弯路。</p>
+
+            <h2>我是谁</h2>
+            <p>平时的一线身份，是一名工程领域的执业者：手上有<strong>一级建造师（多个专业）、监理工程师、造价工程师</strong>等执业资格，同时也是若干<strong>企业库、政府库、专家库</strong>的成员。</p>
+            <p>工作之外，我是一个对“设备到底听谁的”这件事格外较真的人。用 Windows、用安卓，我受不了软件厂商把系统当成自家后花园——偷偷写自启、乱改注册表、后台遥测上报。于是我开始一项一项地，把该锁的锁死、该禁的禁掉。</p>
+
+            <h2>这个站放什么</h2>
+            <ul>
+                <li><strong>Windows 系统定制</strong>：注册表权限锁定、防篡改、遥测与自启管控、清理软件对抗记录。</li>
+                <li><strong>安卓手机打磨</strong>：各品牌开箱必做清单、后台与权限梳理、去广告与自启拦截。</li>
+                <li><strong>Linux &amp; Python</strong>：纯小白入门的零散学习资料，WSL 环境、Python 部署、IDE 与常见排错，后续逐步整理。</li>
+                <li><strong>工程实战</strong>（逐步扩展）：方法论、实战案例、工具与效率——把专业积累也沉淀成可复用的东西。</li>
+            </ul>
+
+            <h2>三条原则</h2>
+            <ul>
+                <li><strong>真实可复现。</strong> 每篇都写清楚：问题、思路、方案、验证结果，能直接上手。</li>
+                <li><strong>先备份，先测试，再动手。</strong> 尤其涉及注册表和权限，每个人的环境不同，照搬有风险。</li>
+                <li><strong>免费公开。</strong> 技术心得本就该流动。若某天要引入深度付费内容，也一定建立在大量免费干货之上。</li>
+            </ul>
+
+            <p>如果你也想夺回自己设备的“主权”，或者在工程领域有交流需求，欢迎在文章下方留言，或未来通过站内方式联系我。同频的人，圈子自然会有门槛——这既是保护读者，也是保护愿意把经验写出来的作者。</p>
+
+            <h2>全站使用约定</h2>
+            <ol>
+                <li>本站内容均为个人学习笔记，按现状（as-is）提供，仅供技术交流与学习参考，不构成系统运维、安全或技术咨询建议。</li>
+                <li>涉及注册表修改、系统服务、自启管控、WSL 配置、Android ADB 组件禁用/卸载等操作，均存在风险；动手前请先备份重要数据，建议创建系统还原点。</li>
+                <li>文中的脚本与命令，请逐条阅读理解、按需取舍后再执行，不要整段照搬。</li>
+                <li>不同硬件、系统版本、固件版本存在兼容性差异，示例内容未必适配你的设备。</li>
+                <li>依照本站内容操作所产生的系统异常、数据丢失、功能失效等后果，由使用者本人独立承担，本站不承担由此带来的直接或间接损失及相关法律责任。</li>
+                <li>站内命令与脚本仅限本机学习使用，禁止用于商业用途；第三方软件、原厂固件的行为与责任归其厂商本身。</li>
+                <li>文件后缀与路径：Windows 下把 <code>.txt</code> 改为 <code>.bat</code> 或 <code>.reg</code> 前，请先在文件资源管理器开启「文件扩展名」显示；命令示例中的磁盘路径、用户名、发行版名称，请按自己的实际环境替换。</li>
+            </ol>
+
+            <div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+        </article>
+    </div>
+
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地 &middot; Built by hand &middot; No trackers</p>
+        </div>
+    </footer>
+
+</body>
+</html>
