@@ -1,56 +1,362 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>主权的工匠 &middot; 个人技术心得站</title>
-<meta name="description" content="把系统定制、手机打磨与工程实战的经验，一份一份沉淀下来，免费分享给同频的人。">
-<link rel="stylesheet" href="assets/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>zhu_work | 主权的工匠</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+
+        a {
+            color: #7ec8e3;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 导航栏 */
+        header {
+            border-bottom: 1px solid #333;
+            padding: 20px 0;
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .site-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e0e0e0;
+        }
+
+        nav a {
+            margin-left: 24px;
+            font-size: 15px;
+            color: #aaa;
+        }
+
+        nav a:hover {
+            color: #7ec8e3;
+            text-decoration: none;
+        }
+
+        /* 免责声明 */
+        .disclaimer {
+            background-color: #2a1a1a;
+            border: 1px solid #ff4444;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 20px 0;
+        }
+
+        .disclaimer p {
+            font-size: 13px;
+            color: #ff6666;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* 标题区 */
+        .hero {
+            padding: 40px 0 40px;
+        }
+
+        .hero h1 {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: #999;
+            max-width: 600px;
+        }
+
+        /* 四大板块 */
+        .sections {
+            padding: 20px 0 60px;
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: #242424;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 28px;
+            transition: border-color 0.2s;
+            min-width: 0;
+        }
+
+        .card:hover {
+            border-color: #555;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+        }
+
+        .card h3 {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .card .status {
+            font-size: 12px;
+            color: #666;
+            background-color: #2a2a2a;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .card .status.active {
+            color: #7ec8e3;
+            background-color: #1e3a4a;
+        }
+
+        /* 二级菜单 */
+        .sub-menu {
+            margin: 12px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sub-menu a {
+            font-size: 13px;
+            color: #aaa;
+            padding: 4px 0;
+            border-bottom: 1px dashed #333;
+        }
+
+        .sub-menu a:hover {
+            color: #7ec8e3;
+            text-decoration: none;
+        }
+
+        /* 最近更新 */
+        .recent {
+            padding: 0 0 60px;
+        }
+
+        .recent h2 {
+            font-size: 20px;
+            color: #fff;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        .post-item {
+            padding: 20px 0;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .post-item:last-child {
+            border-bottom: none;
+        }
+
+        .post-item h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .post-item h3 a {
+            color: #7ec8e3;
+        }
+
+        .post-item p {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .post-meta {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* 页脚 */
+        footer {
+            border-top: 1px solid #333;
+            padding: 30px 0;
+            text-align: center;
+        }
+
+        footer p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        footer span {
+            margin: 0 8px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
 </head>
 <body>
-<div class="topbar"><div class="wrap">
-<a class="brand" href="index.html">zhu__<span class="dot">.</span>work<span class="dot"> | </span>主权的工匠</a>
-<nav class="nav"><a class="on" href="index.html">首页</a><a class="" href="about.html">关于</a></nav>
-</div></div>
 
-<div class="wrap">
-<section class="hero">
-  <h1>把设备的&ldquo;主权&rdquo;，一寸一寸抢回来。</h1>
-  <p class="sub">这里是一个人的技术自留地。不追热点、不写软文，只把一次次实打实折腾出来的系统定制、手机打磨与工程心得记录下来，过程留痕，免费公开。</p>
-  <div class="cmd"><b>$</b> whoami <span style="color:#8b949e">&rarr;</span> 一个受够了软件生态、决定自己动手的人</div>
-  <div class="tags">
-    <span class="chip">Windows 系统定制</span>
-    <span class="chip">安卓手机打磨</span>
-    <span class="chip">注册表权限</span>
-    <span class="chip">防篡改</span>
-    <span class="chip">工程实战</span>
-  </div>
-</section>
-<div class="section-title">最近更新</div>
-<div class="cards">
-  <a class="card" href="posts/win-system-hardening.html">
-    <div class="cat"># Windows 系统定制</div>
-    <h3>把 Windows 的&ldquo;主权&rdquo;拿回来：系统级防篡改与云盘自启管控实战</h3>
-    <p>用 regini 锁定注册表权限、用 DisallowRun 拦截运行、只禁自启不禁手动运行——一次彻底的系统&ldquo;主权宣示&rdquo;，附完整脚本与原理拆解。</p>
-    <div class="meta">2026-12-31 | 约 12 分钟 | 实战记录</div>
-  </a>
-</div>
-<div class="section-title">即将开辟</div>
-<div class="cards">
-  <div class="card" style="opacity:.75">
-    <div class="cat"># 安卓手机打磨</div>
-    <h3>每一部新手机都要重新打磨：后台保活、互相唤醒与权限梳理</h3>
-    <p>没有注册表、没有组策略，全靠跟厂商的权限管控斗智斗勇。这是普通用户夺回一台&ldquo;半成品&rdquo;设备的清单。</p>
-    <div class="meta">写作中</div>
-  </div>
-  <div class="card" style="opacity:.75">
-    <div class="cat"># 工程实战（未来扩展）</div>
-    <h3>方法论 &middot; 避坑指南 &middot; 工具与效率</h3>
-    <p>把多年一线积累的工程经验沉淀成可复用的东西——从系统折腾，到现场功夫。</p>
-    <div class="meta">规划中</div>
-  </div>
-</div>
-</div>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="index.html">首页</a>
+                <a href="about.html">关于</a>
+            </nav>
+        </div>
+    </header>
 
-<footer><div class="wrap"><span>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地</span><span>Built by hand &middot; No trackers</span></div></footer>
-</body></html>
+    <div class="container">
+        <!-- 免责声明 -->
+        <div class="disclaimer">
+            <p><strong>免责声明：</strong>本网站提供的所有技术相关资料仅供技术分享与交流，本着技术公开、提高用户使用效率的原则发布。使用者应充分理解相关操作可能带来的风险，所有操作后果由使用者自行承担。本站不对因使用本资料导致的任何直接或间接损失承担责任。</p>
+        </div>
+
+        <!-- 标题区 -->
+        <section class="hero">
+            <h1>把设备的主权，一寸一寸抢回来。</h1>
+            <p>这里是一个人的技术自留地。不追热点、不写软文，只把一次次实打实折腾出来的系统定制、手机打磨与工程心得记录下来，过程留痕，免费公开。</p>
+        </section>
+
+        <!-- 四大板块 -->
+        <section class="sections">
+            <div class="section-grid">
+
+                <!-- Windows -->
+                <div class="card">
+                    <svg class="card-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="18" height="18" rx="2" fill="#7ec8e3"/>
+                        <rect x="26" y="4" width="18" height="18" rx="2" fill="#7ec8e3" opacity="0.7"/>
+                        <rect x="4" y="26" width="18" height="18" rx="2" fill="#7ec8e3" opacity="0.7"/>
+                        <rect x="26" y="26" width="18" height="18" rx="2" fill="#7ec8e3" opacity="0.5"/>
+                    </svg>
+                    <h3>Windows 系统定制</h3>
+                    <p>注册表权限、防篡改、系统加固，把 Windows 的控制权拿回来。</p>
+                    <div class="sub-menu">
+                        <a href="windows/registry-lock.html">注册表权限锁定与解锁</a>
+                        <a href="windows/hidden-files-fix.html">隐藏文件开关失灵修复</a>
+                        <a href="windows/preview-menu-fix.html">右键预览菜单修复</a>
+                        <a href="windows/desktop-refresh-fix.html">桌面新建文件不刷新修复</a>
+                        <a href="windows/cleanup-repair.html">清理软件导致问题综合修复</a>
+                        <a href="windows/auto-start-control.html">软件自启精细化管控</a>
+                    </div>
+                    <span class="status active">已发布 6 篇</span>
+                </div>
+
+                <!-- 安卓 -->
+                <div class="card">
+                    <svg class="card-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 20C14 14.477 18.477 10 24 10C29.523 10 34 14.477 34 20H14Z" fill="#a4c639"/>
+                        <rect x="12" y="22" width="24" height="16" rx="3" fill="#a4c639"/>
+                        <circle cx="19" cy="16" r="1.5" fill="#1a1a1a"/>
+                        <circle cx="29" cy="16" r="1.5" fill="#1a1a1a"/>
+                        <line x1="16" y1="8" x2="19" y2="12" stroke="#a4c639" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="32" y1="8" x2="29" y2="12" stroke="#a4c639" stroke-width="2" stroke-linecap="round"/>
+                        <rect x="6" y="24" width="4" height="12" rx="2" fill="#a4c639"/>
+                        <rect x="38" y="24" width="4" height="12" rx="2" fill="#a4c639"/>
+                        <rect x="17" y="40" width="4" height="6" rx="2" fill="#a4c639"/>
+                        <rect x="27" y="40" width="4" height="6" rx="2" fill="#a4c639"/>
+                    </svg>
+                    <h3>安卓系统打磨</h3>
+                    <p>后台保活、互相唤醒、权限梳理，跟厂商的管控斗智斗勇。</p>
+                    <span class="status">写作中</span>
+                </div>
+
+                <!-- Linux & Python -->
+                <div class="card">
+                    <svg class="card-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M24 6C17.373 6 12 10.029 12 15C12 18.5 14.5 21.5 18 23L24 26L18 29C14.5 30.5 12 33.5 12 37C12 41.971 17.373 46 24 46C30.627 46 36 41.971 36 37C36 33.5 33.5 30.5 30 29L24 26L30 23C33.5 21.5 36 18.5 36 15C36 10.029 30.627 6 24 6Z" fill="#3776ab"/>
+                        <path d="M24 6C17.373 6 12 10.029 12 15C12 18.5 14.5 21.5 18 23L24 26V6Z" fill="#ffd43b"/>
+                        <circle cx="20" cy="14" r="2" fill="#1a1a1a"/>
+                        <circle cx="28" cy="38" r="2" fill="#1a1a1a"/>
+                    </svg>
+                    <h3>Linux &amp; Python</h3>
+                    <p>Ubuntu 下的 Python 学习，从脚本到自动化，用代码解决问题。</p>
+                    <span class="status">规划中</span>
+                </div>
+
+                <!-- 工程实战 -->
+                <div class="card">
+                    <svg class="card-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 18C14 12.477 18.477 8 24 8C29.523 8 34 12.477 34 18H14Z" fill="#f5a623"/>
+                        <path d="M10 18H38V22H10V18Z" fill="#f5a623"/>
+                        <circle cx="24" cy="28" r="6" fill="#e0e0e0"/>
+                        <rect x="18" y="36" width="12" height="8" rx="2" fill="#e0e0e0"/>
+                    </svg>
+                    <h3>工程实战</h3>
+                    <p>把多年一线积累的工程经验沉淀成可复用的东西，从系统折腾到现场功夫。</p>
+                    <span class="status">规划中</span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 最近更新 -->
+        <section class="recent">
+            <h2>最近更新</h2>
+            <div class="post-item">
+                <h3><a href="postswin-system-hardening.html">把 Windows 的"主权"拿回来：系统级防篡改与云盘自启管控实战</a></h3>
+                <p>用 regini 锁定注册表权限、用 DisallowRun 拦截运行、又禁自启不禁手动运行——一次彻底的系统"主权宣言"，附完整脚本与原理拆解。</p>
+                <div class="post-meta">2026-12-31 ｜ 约 12 分钟 ｜ 实战记录</div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 <span>&middot;</span> 免费公开的技术自留地 <span>&middot;</span> Built by hand &middot; No trackers</p>
+        </div>
+    </footer>
+
+</body>
+</html>
