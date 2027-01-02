@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浏览器性能优化 | 主权的工匠</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+        a { color: #7ec8e3; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+
+        header { border-bottom: 1px solid #333; padding: 20px 0; }
+        header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+        nav a { margin-left: 24px; font-size: 15px; color: #aaa; }
+        nav a:hover { color: #7ec8e3; text-decoration: none; }
+
+        .article { padding: 40px 0; }
+        .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+        .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+        .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+        .article p { margin-bottom: 16px; color: #ccc; }
+        .article ul, .article ol { margin: 0 0 16px 24px; color: #ccc; }
+        .article li { margin-bottom: 8px; }
+        .article code {
+            overflow-wrap: anywhere;
+            word-break: break-all;
+            background-color: #2a2a2a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #7ec8e3;
+        }
+        .article pre {
+            background-color: #2a2a2a;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+        .article pre code { background: none; padding: 0; color: #e0e0e0; word-break: normal; overflow-wrap: normal; white-space: pre; }
+        .tip {
+            background-color: #1f2a30;
+            border-left: 3px solid #7ec8e3;
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+        .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+        th, td { border: 1px solid #333; padding: 10px 12px; text-align: left; vertical-align: top; }
+        th { background-color: #2a2a2a; color: #fff; }
+        td { color: #ccc; }
+        td code { font-size: 13px; }
+        .disclaimer {
+            background-color: #2a1a1a;
+            border: 1px solid #ff4444;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 30px 0;
+        }
+        .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+
+        footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+        footer p { font-size: 13px; color: #666; }
+
+        .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+        .back-link:hover { color: #7ec8e3; }
+
+        @media (max-width: 600px) {
+            .article h1 { font-size: 22px; }
+            .article p, .article li { font-size: 16px; }
+            nav a { margin-left: 16px; }
+            .article pre { overflow-x: visible; }
+            .article pre code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+            table { font-size: 13px; }
+            th, td { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="../index.html">首页</a>
+                <a href="../about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">← 返回首页</a>
+
+        <article class="article">
+            <h1>浏览器性能优化</h1>
+            <div class="meta">2027-01-02 ｜ Windows 系统定制</div>
+
+            <div class="tip">
+                <p>下面分别整理 Chrome（flags 实验性功能）与 Firefox（about:config）的常用优化项。flags 与 about:config 都属于实验/高级配置，不同浏览器版本的选项名称、位置可能有差异，按需选用，改坏了可在对应页面恢复默认。</p>
+            </div>
+
+            <h2>一、Chrome 网络及视频相关</h2>
+            <p>在地址栏输入 <code>chrome://flags</code>，搜索对应选项并设置为 <code>Enabled</code>：</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Flags 选项</th>
+                        <th>建议值</th>
+                        <th>作用说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>Hardware-accelerated video decode</code></td>
+                        <td>Enabled</td>
+                        <td>强制启用 GPU 硬件解码。</td>
+                    </tr>
+                    <tr>
+                        <td><code>Override software rendering list</code></td>
+                        <td>Enabled</td>
+                        <td>即使显卡未在官方白名单内，也强制 GPU 加速。</td>
+                    </tr>
+                    <tr>
+                        <td><code>Hardware-accelerated video encode</code></td>
+                        <td>Enabled</td>
+                        <td>提升硬件编码能力，间接有利于解码稳定性。</td>
+                    </tr>
+                    <tr>
+                        <td><code>Use hardware-accelerated video decode for AV1/VP9</code>（部分版本显示为 <code>Enable HEVC and AV1 decoding</code>）</td>
+                        <td>Enabled</td>
+                        <td>确保 AV1/VP9 的 4K 视频完全走硬件解码。</td>
+                    </tr>
+                    <tr>
+                        <td><code>Zero-copy rasterizer</code></td>
+                        <td>Enabled</td>
+                        <td>减少 GPU 与内存间的数据复制，降低渲染延迟。</td>
+                    </tr>
+                    <tr>
+                        <td><code>GPU rasterization</code></td>
+                        <td>Enabled</td>
+                        <td>将页面绘制更多交给 GPU，减轻 CPU 负担。</td>
+                    </tr>
+                    <tr>
+                        <td><code>Out-of-process rasterization</code></td>
+                        <td>Enabled</td>
+                        <td>与 GPU rasterization 配合，进一步提高渲染效率。</td>
+                    </tr>
+                    <tr>
+                        <td><code>Parallel downloading</code></td>
+                        <td>Enabled</td>
+                        <td>加快视频片段分段加载速度。</td>
+                    </tr>
+                    <tr>
+                        <td><code>Experimental QUIC protocol</code></td>
+                        <td>Enabled</td>
+                        <td>提升 YouTube 等站点的网络传输性能。</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>二、Firefox 优化及安全相关</h2>
+            <p>在地址栏输入 <code>about:config</code>，搜索对应项并修改值：</p>
+            <ul>
+                <li><code>network.IDN_show_punycode</code> → 改为 <code>true</code>：显示 Punycode 域名，避免被同形字符钓鱼网站欺骗。</li>
+                <li><code>toolkit.legacyUserProfileCustomizations.stylesheets</code> → 改为 <code>true</code>：启用对旧版自定义样式表（userChrome.css 等）的支持。</li>
+                <li><code>browser.compactmode.show</code> → 改为 <code>true</code>：定制工具栏的「密度」选项卡中将出现「紧凑」模式。</li>
+                <li><code>full-screen-api.warning.timeout</code> → 改为 <code>-1</code>：切换到视频全屏时不再弹出提示消息。</li>
+            </ul>
+
+            <div class="tip">
+                <p>提示：flags 改动后通常需要重启浏览器生效；如果开启后出现花屏、卡顿、崩溃，先把对应项改回 <code>Default</code> 或 <code>Disabled</code>，逐项排查。</p>
+            </div>
+
+            <div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+        </article>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地</p>
+        </div>
+    </footer>
+
+</body>
+</html>

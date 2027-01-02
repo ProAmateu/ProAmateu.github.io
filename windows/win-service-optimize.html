@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windows 系统服务详细及优化建议 | 主权的工匠</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            line-height: 1.8;
+        }
+        a { color: #7ec8e3; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+
+        header { border-bottom: 1px solid #333; padding: 20px 0; }
+        header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+        nav a { margin-left: 24px; font-size: 15px; color: #aaa; }
+        nav a:hover { color: #7ec8e3; text-decoration: none; }
+
+        .article { padding: 40px 0; }
+        .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+        .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+        .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+        .article p { margin-bottom: 16px; color: #ccc; }
+        .article code {
+            overflow-wrap: anywhere;
+            word-break: break-all;
+            background-color: #2a2a2a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #7ec8e3;
+        }
+        .tip {
+            background-color: #1f2a30;
+            border-left: 3px solid #7ec8e3;
+            border-radius: 0 8px 8px 0;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+        .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+        th, td { border: 1px solid #333; padding: 10px 12px; text-align: left; vertical-align: top; }
+        th { background-color: #2a2a2a; color: #fff; }
+        td { color: #ccc; }
+        .svc { color: #7ec8e3; }
+        .disclaimer {
+            background-color: #2a1a1a;
+            border: 1px solid #ff4444;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 30px 0;
+        }
+        .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+
+        footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+        footer p { font-size: 13px; color: #666; }
+
+        .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+        .back-link:hover { color: #7ec8e3; }
+
+        @media (max-width: 600px) {
+            .article h1 { font-size: 22px; }
+            .article p { font-size: 16px; }
+            nav a { margin-left: 16px; }
+            table { font-size: 12px; }
+            th, td { padding: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="../index.html">首页</a>
+                <a href="../about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">← 返回首页</a>
+
+        <article class="article">
+            <h1>Windows 系统服务详细及优化建议</h1>
+            <div class="meta">2027-01-02 ｜ Windows 系统定制 · 源于网络，根据需要选用</div>
+
+            <div class="tip">
+                <p>下表整理常见系统服务的微软说明、补充提示、依存关系与参考启动方案。<strong>这份参考偏向老旧 Windows（XP 时代），Win10 / Win11 的服务名称、功能与依赖已有变化</strong>，请勿盲目全部停用。改服务前建议先创建系统还原点，逐项按需取舍。</p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>服务名称</th>
+                        <th>微软描述 / 补充说明</th>
+                        <th>依存</th>
+                        <th>建议</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="svc">Network Location Awareness (NLA)</td>
+                        <td>收集并存放网络设定和位置信息，信息变更时通知应用程序。补充：不使用 ICF 和 ICS 可以关掉。</td>
+                        <td>AFD 网络支持环境、TCP/IP Protocol Driver、ICF/ICS</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">NT LM Security Support Provider</td>
+                        <td>为未使用命名管道传输的 RPC 程序提供安全性。补充：不使用 Message Queuing 或 Telnet Server 可关。</td>
+                        <td>Telnet</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Performance Logs and Alerts</td>
+                        <td>按排程参数从本机或远程收集效能数据并写入记录、发出警讯。补充：没什么价值的服务。</td>
+                        <td>—</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Plug and Play（随插随用）</td>
+                        <td>让计算机以很少的输入识别并适应硬件变更，停用会导致系统不稳定。补充：即 PnP 环境。</td>
+                        <td>Logical Disk Manager、Logical Disk Manager Administrative Service、Messenger、Smart Card、Telephony、Windows Audio</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Portable Media Serial Number</td>
+                        <td>获取连接到计算机的便携音乐播放器序列号。补充：没什么价值的服务。</td>
+                        <td>—</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Print Spooler（打印多任务缓冲处理器）</td>
+                        <td>将档案加载内存以待稍后打印。补充：没有打印机可以关。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Protected Storage（受保护的存放装置）</td>
+                        <td>提供受保护存放区，储存私密金钥等敏感数据，防止未授权存取。补充：储存 Outlook、拨号程序等密码。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">QoS RSVP（QoS 许可控制）</td>
+                        <td>为可识别 QoS 的程序提供网络讯号与流量控制。补充：保留 20% 频宽；网卡不支持 802.1p 或无 ACS server 可关。</td>
+                        <td>AFD 网络支持环境、TCP/IP Protocol Driver、RPC</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Remote Access Auto Connection Manager</td>
+                        <td>程序参照远程 DNS 或 NetBIOS 名称/地址时建立远程联机。补充：部分 DSL/Cable 提供者处理登入程序可能需要。</td>
+                        <td>Remote Access Connection Manager、Telephony</td>
+                        <td>手动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Remote Access Connection Manager</td>
+                        <td>建立网络联机。补充：网络联机用。</td>
+                        <td>Telephony、ICF/ICS、Remote Access Auto Connection Manager</td>
+                        <td>手动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Remote Desktop Help Session Manager</td>
+                        <td>管理并控制远程协助，停止后远程协助无法使用。补充：不使用可关。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>Disable</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Remote Procedure Call (RPC)</td>
+                        <td>提供结束点对应程序以及其它 RPC 服务。补充：很多装置都依存它，别去动它。</td>
+                        <td>较多，自行查看</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Remote Procedure Call (RPC) Locator</td>
+                        <td>管理 RPC 名称服务数据库。补充：一般计算机上很少用到，可尝试关。</td>
+                        <td>Workstation</td>
+                        <td>Disable</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Remote Registry（远程登录服务）</td>
+                        <td>启用远程使用者修改本机登录设定。补充：出于安全考虑，无特殊需求建议关闭。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Removable Storage（卸除式存放装置）</td>
+                        <td>管理卸除式存储。补充：有 Zip 盘、USB 便携硬件或磁带备份装置才需要，否则可关。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>Disable</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Routing and Remote Access</td>
+                        <td>提供连到局域网络及广域网络的路由服务。补充：拨号联机或 VPN 用，一般用户用不到。</td>
+                        <td>RPC、NetBIOSGroup</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Secondary Logon</td>
+                        <td>在其它认证下启动程序，停止后这类登入存取无法使用。补充：允许多个使用者处理程序、执行分身等。</td>
+                        <td>—</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Security Accounts Manager</td>
+                        <td>储存本机账户的安全性信息。补充：管理账号和群组原则（gpedit.msc）应用。</td>
+                        <td>RPC、Distributed Transaction Coordinator</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Server（服务器）</td>
+                        <td>透过网络提供档案、打印及命名管道共享。补充：档案和打印分享用，不与其它计算机分享就关。</td>
+                        <td>Computer Browser</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Shell Hardware Detection</td>
+                        <td>为自动播放硬件事件提供通知。补充：记忆卡、CD、DVD 装置上使用。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Smart Card（智慧卡）</td>
+                        <td>管理本机对智能卡的存取。补充：不使用 Smart Card 可关。</td>
+                        <td>Plug and Play</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Smart Card Helper（智能卡协助程序）</td>
+                        <td>支持旧版非随插即用智能卡读取头。补充：不使用 Smart Card 可关。</td>
+                        <td>—</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Event Log（事件记录文件）</td>
+                        <td>让 Windows 程序和组件发出的事件讯息可在事件检视器中检视，不能被停止。</td>
+                        <td>Windows Management Instrumentation</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Fast User Switching Compatibility</td>
+                        <td>在多使用者环境下提供应用程序管理。补充：注销画面中的切换使用者功能。</td>
+                        <td>Terminal Services</td>
+                        <td>手动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Help and Support</td>
+                        <td>让说明及支持中心在本机执行。补充：不使用就关了吧。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Human Interface Device Access</td>
+                        <td>启用对 HID 的通用输入存取，维护键盘、遥控器及多媒体装置快捷键。补充：快捷键相关。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">IMAPI CD-Burning COM Service</td>
+                        <td>用 IMAPI 管理光盘录制。补充：XP 整合的 CD-R/CD-RW 拖放烧录，关掉还可加快 Nero 开启速度。</td>
+                        <td>—</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Indexing Service（索引服务）</td>
+                        <td>索引本机和远程计算机的内容与档案属性，提供快速档案存取。补充：很少远程搜索可关。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">ICF / Internet Connection Sharing (ICS)</td>
+                        <td>为家用或小型办公室网络提供地址转译、寻址、名称解析及防干扰。补充：不用 ICS/ICF 可关。</td>
+                        <td>Application Layer Gateway Service、Network Connections、NLA、Remote Access Connection Manager</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">IPSEC Services（IP 安全性服务）</td>
+                        <td>管理 IP 安全性原则，启动 ISAKMP/Oakley (IKE) 及 IP 安全性驱动。补充：VPN 场景需要，普通用户一般不需要。</td>
+                        <td>IPSEC driver、RPC、TCP/IP Protocol Driver</td>
+                        <td>手动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Logical Disk Manager（逻辑磁盘管理员）</td>
+                        <td>侦测监视新硬盘，传送磁盘区信息到管理服务。补充：动态磁盘管理、MMC 磁盘控制台依赖。</td>
+                        <td>Plug and Play、RPC、Logical Disk Manager Administrative Service</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Logical Disk Manager Administrative Service</td>
+                        <td>设定硬盘磁盘及磁盘区，执行设定程序后停止。补充：使用 MMC 磁盘管理控制台时才用到。</td>
+                        <td>Plug and Play、RPC、Logical Disk Manager</td>
+                        <td>手动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Messenger（信差）</td>
+                        <td>在客户端及服务器间传输网络传送及 Alerter 讯息，与 Windows Messenger 无关。补充：net send 消息，不想被骚扰可关。</td>
+                        <td>NetBIOS Interface、Plug and Play、RPC、Workstation</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">MS Software Shadow Copy Provider</td>
+                        <td>管理磁盘区阴影复制的软件部分。补充：备份用，MS Backup 程序需要。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Net Logon</td>
+                        <td>支持网域上计算机账户登入的 pass-through 验证。补充：家用电脑一般用不到域登录。</td>
+                        <td>Workstation</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">NetMeeting Remote Desktop Sharing</td>
+                        <td>让授权使用者透过内部网络远程访问本机。补充：分享控制权，重视安全建议关闭。</td>
+                        <td>—</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Network Connections（网络联机）</td>
+                        <td>管理网络和拨号联机数据夹中的对象。补充：控制网络联机。</td>
+                        <td>RPC、ICF/ICS</td>
+                        <td>手动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Network DDE（网络 DDE）</td>
+                        <td>为 DDE 提供网络传输和安全性。补充：一般人好像用不到。</td>
+                        <td>Network DDE DSDM、ClipBook</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Network DDE DSDM（网络 DDE DSDM）</td>
+                        <td>讯息 DDE 网络共享。补充：一般人好像用不到。</td>
+                        <td>Network DDE</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">SSDP Discovery Service</td>
+                        <td>在家用网络上启用通用随插即用装置搜索。补充：UPnP 设备发现，基于安全没用到大可关。</td>
+                        <td>Universal Plug and Play Device Host</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">System Event Notification（系统事件通知）</td>
+                        <td>追踪 Windows 登入、网络、电源等系统事件，通知 COM+ 事件订阅者。</td>
+                        <td>COM+ Event System</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">System Restore Service</td>
+                        <td>执行系统还原功能。补充：不使用系统还原就关。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Task Scheduler（工作排程器）</td>
+                        <td>设定和排定自动工作，停止后排定时间的工作不会执行。补充：定时扫描、病毒定时扫描、更新等依赖。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">TCP/IP NetBIOS Helper</td>
+                        <td>启用 NetBIOS over TCP/IP (NetBT) 服务及 NetBIOS 名称解析支持。补充：网络不使用 NetBIOS/WINS 可关。</td>
+                        <td>AFD 网络支持环境、NetBt</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Telephony（电话语音）</td>
+                        <td>为本机及连接到服务器的拨号装置和 IP 语音联机提供 TAPI 支持。补充：拨号调制解调器、部分 DSL 可能用到。</td>
+                        <td>Plug and Play、RPC、Remote Access Connection Manager、Remote Access Auto Connection Manager</td>
+                        <td>手动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Telnet</td>
+                        <td>启用远程使用者登入本机并执行程序，支持 TCP/IP Telnet 客户端。补充：基于安全理由，无特殊需求建议关闭。</td>
+                        <td>NTLM Security Support Provider、RPC、TCP/IP Protocol Driver</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Terminal Services（终端机服务）</td>
+                        <td>允许多位使用者互动连接同一部计算机、远程桌面应用程序，含快速切换、远程协助。补充：不需要就关。</td>
+                        <td>RPC、Fast User Switching Compatibility、InteractiveLogon</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Themes</td>
+                        <td>提供使用者经验主题管理。补充：不用布景主题可关。</td>
+                        <td>—</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Uninterruptible Power Supply</td>
+                        <td>管理连接到本机的不断电电源供应 (UPS)。补充：没有配套 UPS 设备可关。</td>
+                        <td>—</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Universal Plug and Play Device Host</td>
+                        <td>提供主机通用随插即用装置支持。补充：侦测 UPnP 装置，如数字相机、打印机。</td>
+                        <td>SSDP Discovery Service</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Volume Shadow Copy</td>
+                        <td>管理执行用于备份等目的的磁盘区卷影复制。补充：备份用，MS Backup 程序需要。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">WebClient</td>
+                        <td>让 Windows 程序建立、存取、修改因特网档案。补充：WebDAV 相关，无需求可关。</td>
+                        <td>WebDav Client Redirector</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Windows Audio</td>
+                        <td>管理 Windows 程序的音讯装置，停止后音讯装置和效果无法正常工作。补充：无声卡才考虑关。</td>
+                        <td>Plug and Play、RPC</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Windows Image Acquisition (WIA)</td>
+                        <td>为扫描仪和数字相机提供影像撷取服务。补充：没有扫描仪、相机直传需求可关。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Windows Installer</td>
+                        <td>根据 .MSI 档案指示安装、修复及移除软件。补充：MSI 安装包处理。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>手动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Windows Management Instrumentation (WMI)</td>
+                        <td>提供存取操作系统、装置、应用程序及服务管理信息的公用接口。补充：系统基础管理框架，不要随意关闭。</td>
+                        <td>Event Log、RPC</td>
+                        <td>自动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">WMI Driver Extensions</td>
+                        <td>提供系统管理信息给予/取自驱动程序。补充：WMI 的延伸。</td>
+                        <td>—</td>
+                        <td>手动</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Windows Time（Windows 时间设定）</td>
+                        <td>维护网络上客户端及服务器的日期时间同步。补充：不需要自动对时可关。</td>
+                        <td>—</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Wireless Zero Configuration</td>
+                        <td>为 802.11 适配卡提供自动设定。补充：不用无线网卡可关。</td>
+                        <td>NDIS Usermode I/O Protocol、RPC</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">WMI Performance Adapter</td>
+                        <td>提供来自 WMIHiPerf 提供者的效能链接库信息。补充：性能统计相关。</td>
+                        <td>Remote Procedure Call (RPC)</td>
+                        <td>已停用</td>
+                    </tr>
+                    <tr>
+                        <td class="svc">Workstation（工作站）</td>
+                        <td>建立并维护到远程服务器的客户端网络联机。补充：因特网联机中必要的一些功能。</td>
+                        <td>Alerter、BITS、Computer Browser、Messenger、Net Logon、RPC Locator</td>
+                        <td>自动</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="tip">
+                <p>备注：表中「Disable / 已停用 / 手动 / 自动」仅为参考建议，不同机器用途不同（家用、办公、服务器、笔记本）取舍也不同。拿不准的服务保持默认，先查清楚依存关系再改。</p>
+            </div>
+
+            <div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+        </article>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地</p>
+        </div>
+    </footer>
+
+</body>
+</html>
