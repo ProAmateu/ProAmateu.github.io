@@ -94,24 +94,10 @@
                     <h3>Windows 系统定制</h3>
                     <p>注册表权限、防篡改、系统加固，把 Windows 的控制权拿回来。</p>
                     <details class="card-details">
-                        <summary>点击展开全部 13 篇</summary>
-                        <div class="sub-menu">
-                        <a href="windows/registry-lock.html">注册表权限锁定与解锁</a>
-                        <a href="windows/hidden-files-fix.html">隐藏文件开关失灵修复</a>
-                        <a href="windows/preview-menu-fix.html">右键预览菜单修复</a>
-                        <a href="windows/desktop-refresh-fix.html">桌面新建文件不刷新修复</a>
-                        <a href="windows/reset-registry-unlock.html">注册表锁定后的解锁恢复</a>
-                        <a href="windows/cleanup-repair.html">清理软件导致问题综合修复</a>
-                        <a href="windows/auto-start-control.html">软件自启精细化管控</a>
-                        <a href="windows/cloud-drive-autostart-lock.html">锁定云盘开机随机自启</a>
-                        <a href="windows/cut-microsoft-telemetry-root.html">斩断微软遥测服务与诊断数据根源</a>
-                        <a href="windows/snap-layout-lock-restore.html">锁定窗口贴靠与分屏布局</a>
-                        <a href="windows/notepad4-reg-lock.html">锁定 Notepad4 配置注册表</a>
-                        <a href="windows/potplayer-config-backup.html">PotPlayer 配置备份与导出</a>
-                        <a href="windows/old-cpu-performance-patch.html">老旧 CPU 性能补丁（安全权衡）</a>
-                        </div>
+                        <summary id="sum-windows">点击展开全部</summary>
+                        <div class="sub-menu" id="menu-windows"></div>
                     </details>
-                    <span class="status active">已发布 13 篇</span>
+                    <span class="status active" id="status-windows"></span>
                 </div>
 
                 <!-- 安卓 -->
@@ -130,11 +116,8 @@
                     </svg>
                     <h3>安卓系统打磨</h3>
                     <p>后台保活、互相唤醒、权限梳理，跟厂商的管控斗智斗勇。</p>
-                    <div class="sub-menu">
-                        <a href="android/magicos-custom-list.html">荣耀 MagicOS 9.0.187 个性化定制清单</a>
-                        <a href="android/harmony-custom-list.html">鸿蒙 3.0 个性化定制清单</a>
-                    </div>
-                    <span class="status active">已发布 2 篇</span>
+                    <div class="sub-menu" id="menu-android"></div>
+                    <span class="status active" id="status-android"></span>
                 </div>
 
                 <!-- Linux & Python -->
@@ -148,21 +131,13 @@
                     <h3>Linux &amp; Python</h3>
                     <p>纯小白入门的零散学习资料，WSL、Python、IDE 与排错记录，后续逐步整理。</p>
                     <details class="card-details">
-                        <summary>点击展开全部 7 篇</summary>
-                        <div class="sub-menu">
-                            <a href="python/zen-of-python.html">Python 之禅（The Zen of Python）</a>
-                            <a href="python/wsl-ubuntu-setup.html">WSL-Ubuntu 终端、换源与备份恢复</a>
-                            <a href="python/wsl-python-deploy.html">Python3 环境部署与虚拟环境</a>
-                            <a href="python/vscode-wsl-ide.html">VSCode 远程 WSL 开发环境</a>
-                            <a href="python/git-dns-fix.html">Git 克隆故障与 DNS 刷新</a>
-                            <a href="python/python-terminal-quickref.html">Python 与终端常用命令速查</a>
-                            <a href="python/python-midi-studio-setup.html">工作站 Python 环境部署与 MIDI 播放</a>
-                        </div>
+                        <summary id="sum-python">点击展开全部</summary>
+                        <div class="sub-menu" id="menu-python"></div>
                     </details>
-                    <span class="status active">已发布 7 篇</span>
+                    <span class="status active" id="status-python"></span>
                 </div>
 
-                <!-- 工程实战 -->
+                <!-- 工程实战（分类导航，静态分组，不参与自动排序） -->
                 <div class="card">
                     <svg class="card-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M14 18C14 12.477 18.477 8 24 8C29.523 8 34 12.477 34 18H14Z" fill="#f5a623"/>
@@ -196,19 +171,10 @@
             </div>
         </section>
 
-        <!-- 最近更新 -->
+        <!-- 最近更新：每个栏目自动取最新一篇，按日期倒序 -->
         <section class="recent">
             <h2>最近更新</h2>
-            <div class="post-item">
-                <h3><a href="python/python-midi-studio-setup.html">工作站 Python 环境部署与 MIDI 播放</a></h3>
-                <p>以 Debian/Ubuntu 工作站为例：一次性装好 Python 与 pipx 全局命令工具，每个项目独立建虚拟环境；再用 timidity 或 fluidsynth 两套方案播放 MIDI。示例文件名为 two_tigers.mid。</p>
-                <div class="post-meta">2027-01-02 ｜ Linux &amp; Python</div>
-            </div>
-            <div class="post-item">
-                <h3><a href="postswin-system-hardening.html">把 Windows 的“主权”拿回来：系统级防篡改与云盘自启管控实战</a></h3>
-                <p>用 regini 锁定注册表权限、用 DisallowRun 拦截运行、又禁自启不禁手动运行——一次系统“主权宣言”，附完整脚本与原理拆解。</p>
-                <div class="post-meta">2026-12-31 ｜ 实战记录</div>
-            </div>
+            <div id="recentList"></div>
         </section>
     </div>
 
@@ -218,6 +184,93 @@
         </div>
     </footer>
 
+    <!-- ============================================================
+         文章登记表（后续新增文章，只需在下面数组里加一行即可）
+         ------------------------------------------------------------
+         section  : 栏目代码，可选 windows / android / python / engineering
+         title    : 文章标题（显示在栏目列表与最近更新）
+         url      : 页面路径（相对 index.html）
+         date     : 发布日期 YYYY-MM-DD，越新排在越前面
+         desc     : 最近更新里的摘要（栏目列表不显示，可留空）
+         menu     : true 或不写 = 进入左侧栏目列表；false = 只参与“最近更新”，不进菜单
+         ============================================================ -->
+    <script>
+    const POSTS = [
+        // ---------- Windows 系统定制 ----------
+        { section: "windows", title: "浏览器性能优化", url: "windows/browser-performance-optimize.html", date: "2027-01-02", desc: "Chrome flags 硬件加速、视频解码、QUIC；Firefox about:config 安全与界面微调，按需选用。" },
+        { section: "windows", title: "Windows 防火墙开启状态及策略查看", url: "windows/windows-firewall-check.html", date: "2027-01-02", desc: "CMD / PowerShell 开关防火墙、查看状态与规则命令汇总，附 netstat 连接查看。" },
+        { section: "windows", title: "Windows 日常使用技术集合", url: "windows/windows-daily-tips.html", date: "2027-01-02", desc: "DISM、SFC、BitLocker 锁定、磁盘检查、驱动备份、网络调优、卓越性能、哈希校验等常用命令。" },
+        { section: "windows", title: "Windows 系统服务详细及优化建议", url: "windows/win-service-optimize.html", date: "2027-01-02", desc: "源于网络，根据需要选用：常见服务的微软说明、补充提示、依存关系与参考启动方案。" },
+        { section: "windows", title: "把 Windows 的“主权”拿回来：系统级防篡改与云盘自启管控实战", url: "postswin-system-hardening.html", date: "2026-12-31", menu: false, desc: "用 regini 锁定注册表权限、用 DisallowRun 拦截运行、又禁自启不禁手动运行——一次系统“主权宣言”，附完整脚本与原理拆解。" },
+        { section: "windows", title: "注册表权限锁定与解锁", url: "windows/registry-lock.html", date: "2026-12-31" },
+        { section: "windows", title: "隐藏文件开关失灵修复", url: "windows/hidden-files-fix.html", date: "2026-12-31" },
+        { section: "windows", title: "右键预览菜单修复", url: "windows/preview-menu-fix.html", date: "2026-12-31" },
+        { section: "windows", title: "桌面新建文件不刷新修复", url: "windows/desktop-refresh-fix.html", date: "2026-12-31" },
+        { section: "windows", title: "注册表锁定后的解锁恢复", url: "windows/reset-registry-unlock.html", date: "2026-12-31" },
+        { section: "windows", title: "清理软件导致问题综合修复", url: "windows/cleanup-repair.html", date: "2026-12-31" },
+        { section: "windows", title: "软件自启精细化管控", url: "windows/auto-start-control.html", date: "2026-12-31" },
+        { section: "windows", title: "锁定云盘开机随机自启", url: "windows/cloud-drive-autostart-lock.html", date: "2026-12-31" },
+        { section: "windows", title: "斩断微软遥测服务与诊断数据根源", url: "windows/cut-microsoft-telemetry-root.html", date: "2026-12-31" },
+        { section: "windows", title: "锁定窗口贴靠与分屏布局", url: "windows/snap-layout-lock-restore.html", date: "2026-12-31" },
+        { section: "windows", title: "锁定 Notepad4 配置注册表", url: "windows/notepad4-reg-lock.html", date: "2026-12-31" },
+        { section: "windows", title: "PotPlayer 配置备份与导出", url: "windows/potplayer-config-backup.html", date: "2026-12-31" },
+        { section: "windows", title: "老旧 CPU 性能补丁（安全权衡）", url: "windows/old-cpu-performance-patch.html", date: "2026-12-31" },
+
+        // ---------- 安卓系统打磨 ----------
+        { section: "android", title: "荣耀 MagicOS 9.0.187 个性化定制清单", url: "android/magicos-custom-list.html", date: "2026-12-31" },
+        { section: "android", title: "鸿蒙 3.0 个性化定制清单", url: "android/harmony-custom-list.html", date: "2026-12-31" },
+
+        // ---------- Linux & Python ----------
+        { section: "python", title: "工作站 Python 环境部署与 MIDI 播放", url: "python/python-midi-studio-setup.html", date: "2027-01-02", desc: "以 Debian/Ubuntu 工作站为例：一次性装好 Python 与 pipx 全局命令工具，每个项目独立建虚拟环境；再用 timidity 或 fluidsynth 两套方案播放 MIDI。示例文件名为 two_tigers.mid。" },
+        { section: "python", title: "Python 与终端常用命令速查", url: "python/python-terminal-quickref.html", date: "2027-01-02" },
+        { section: "python", title: "Python 之禅（The Zen of Python）", url: "python/zen-of-python.html", date: "2026-12-31" },
+        { section: "python", title: "WSL-Ubuntu 终端、换源与备份恢复", url: "python/wsl-ubuntu-setup.html", date: "2026-12-31" },
+        { section: "python", title: "Python3 环境部署与虚拟环境", url: "python/wsl-python-deploy.html", date: "2026-12-31" },
+        { section: "python", title: "VSCode 远程 WSL 开发环境", url: "python/vscode-wsl-ide.html", date: "2026-12-31" },
+        { section: "python", title: "Git 克隆故障与 DNS 刷新", url: "python/git-dns-fix.html", date: "2026-12-31" },
+
+        // ---------- 工程实战（仅用于“最近更新”取一篇代表，菜单为静态分组） ----------
+        { section: "engineering", title: "建筑工程", url: "engineering/construction-building.html", date: "2026-12-31", menu: false, desc: "工程行业分类资料占位，后续逐步补充。" }
+    ];
+
+    // 栏目代码 → 显示名，以及对应栏目菜单 / 角标元素
+    const SECTION_META = {
+        windows:    { label: "Windows 系统定制", menu: "menu-windows",  summary: "sum-windows",  status: "status-windows"  },
+        android:    { label: "安卓系统打磨",     menu: "menu-android",  summary: null,          status: "status-android"  },
+        python:     { label: "Linux & Python",   menu: "menu-python",   summary: "sum-python",   status: "status-python"   },
+        engineering:{ label: "工程实战",         menu: null,            summary: null,          status: null               }
+    };
+
+    // 日期倒序（最新在前）；同日期保持数组内先后顺序
+    function byDateDesc(a, b) { return b.date.localeCompare(a.date); }
+
+    // 1) 渲染各栏目菜单 + 自动统计篇数
+    Object.keys(SECTION_META).forEach(function (sec) {
+        const meta = SECTION_META[sec];
+        if (!meta.menu) return;
+        const items = POSTS.filter(p => p.section === sec && p.menu !== false).sort(byDateDesc);
+        document.getElementById(meta.menu).innerHTML =
+            items.map(p => `<a href="${p.url}">${p.title}</a>`).join("");
+        if (meta.summary) document.getElementById(meta.summary).textContent = `点击展开全部 ${items.length} 篇`;
+        document.getElementById(meta.status).textContent = `已发布 ${items.length} 篇`;
+    });
+
+    // 2) 最近更新：每个栏目取日期最新的一篇，再整体按日期倒序
+    const recent = Object.keys(SECTION_META).map(function (sec) {
+        const items = POSTS.filter(p => p.section === sec).sort(byDateDesc);
+        return items[0] || null;
+    }).filter(Boolean).sort(byDateDesc);
+
+    document.getElementById("recentList").innerHTML = recent.map(function (p) {
+        const label = SECTION_META[p.section].label;
+        const desc = p.desc ? `<p>${p.desc}</p>` : "";
+        return `<div class="post-item">
+            <h3><a href="${p.url}">${p.title}</a></h3>
+            ${desc}
+            <div class="post-meta">${p.date} ｜ ${label}</div>
+        </div>`;
+    }).join("");
+    </script>
+
 </body>
 </html>
-<!-- （注：内容由AI生成） -->
