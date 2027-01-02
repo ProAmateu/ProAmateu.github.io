@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python 与终端常用命令速查 | 主权的工匠</title>
+    <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', sans-serif;
+        background-color: #1a1a1a; color: #e0e0e0; line-height: 1.8;
+    }
+    a { color: #7ec8e3; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+    header { border-bottom: 1px solid #333; padding: 20px 0; }
+    header .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .site-title { font-size: 18px; font-weight: bold; color: #e0e0e0; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    nav a { font-size: 15px; color: #aaa; }
+    nav a:hover { color: #7ec8e3; text-decoration: none; }
+    .article { padding: 40px 0; }
+    .article h1 { font-size: 26px; color: #fff; margin-bottom: 16px; }
+    .article .meta { font-size: 14px; color: #666; margin-bottom: 30px; }
+    .article h2 { font-size: 20px; color: #fff; margin: 30px 0 12px; }
+    .article p { margin-bottom: 16px; color: #ccc; }
+    .article ul, .article ol { margin: 0 0 16px 24px; color: #ccc; }
+    .article li { margin-bottom: 8px; }
+    .article code {
+        overflow-wrap: anywhere; word-break: break-all;
+        background-color: #2a2a2a; padding: 2px 6px; border-radius: 4px;
+        font-size: 14px; color: #7ec8e3;
+    }
+    .article pre { background-color: #2a2a2a; padding: 16px; border-radius: 8px; overflow-x: auto; margin: 16px 0; }
+    .article pre code { background: none; padding: 0; color: #e0e0e0; word-break: normal; overflow-wrap: normal; white-space: pre; }
+    .tip { background-color: #1f2a30; border-left: 3px solid #7ec8e3; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .tip p { margin: 0; font-size: 14px; color: #b8d8e3; }
+    .notice-warning { background-color: #2a1a1a; border-left: 3px solid #ff4444; border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 16px 0; }
+    .notice-warning p { margin: 0; font-size: 14px; color: #ff8888; }
+    .disclaimer { background-color: #2a1a1a; border: 1px solid #ff4444; border-radius: 8px; padding: 16px 20px; margin: 30px 0; }
+    .disclaimer p { font-size: 13px; color: #ff6666; line-height: 1.6; margin: 0; }
+    footer { border-top: 1px solid #333; padding: 30px 0; text-align: center; }
+    footer p { font-size: 13px; color: #666; }
+    .back-link { display: inline-block; margin: 20px 0 0; color: #aaa; font-size: 14px; }
+    .back-link:hover { color: #7ec8e3; }
+    @media (max-width: 600px) {
+        .article h1 { font-size: 22px; }
+        .article p, .article li { font-size: 16px; }
+        nav a { margin-left: 16px; }
+        .article pre { overflow-x: visible; }
+        .article pre code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; }
+    }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="site-title">zhu_work | 主权的工匠</div>
+            <nav>
+                <a href="../index.html">首页</a>
+                <a href="../about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">← 返回首页</a>
+
+        <article class="article">
+            <h1>Python 与终端常用命令速查</h1>
+            <div class="meta">2027-01-02 ｜ Linux &amp; Python</div>
+
+            <div class="tip"><p>纯小白入门备忘：退出方式、账号切换、保留格式粘贴代码、midiutil 包的检查与安装。命令按小节在 Linux 终端（WSL-Ubuntu）中执行。</p></div>
+
+            <h2>一、进入与退出</h2>
+            <p><strong>Python 交互控制台</strong>，退出推荐带括号调用：</p>
+<pre><code>quit()
+exit()</code></pre>
+            <p>裸写 <code>quit</code>、<code>exit</code> 只在交互环境能用，正式脚本里不要这么写。</p>
+            <p><strong>Python 脚本内终止程序</strong>，正式代码首选：</p>
+<pre><code>import sys
+sys.exit()</code></pre>
+            <p><strong>bash / Linux 终端</strong>退出，使用 shell 内置命令，直接写 <code>exit</code>，不能写成 <code>exit()</code>：</p>
+<pre><code>exit
+# 或者快捷键
+Ctrl + D</code></pre>
+
+            <h2>二、账号切换</h2>
+            <p>从 root 切回普通创建账号（<code>su -</code> 会加载完整环境变量）：</p>
+<pre><code>su - creat</code></pre>
+            <p>普通用户提权进入 root 交互 shell：</p>
+<pre><code>sudo -i</code></pre>
+
+            <h2>三、保留格式粘贴代码到文件</h2>
+            <p>用 <code>cat</code> 把终端粘贴的代码原样写入文件，不会被终端二次改格式：</p>
+<pre><code>cat > name.py
+# 直接粘贴代码
+# 粘贴完成，按 Ctrl + D 保存退出
+
+python3 name.py</code></pre>
+
+            <h2>四、查看与安装 midiutil</h2>
+            <p>先查看是否已经安装：</p>
+<pre><code>python3 -m pip show midiutil</code></pre>
+            <p>新建虚拟环境并激活（Linux / macOS）：</p>
+<pre><code>python3 -m venv myenv
+source myenv/bin/activate</code></pre>
+            <p>在线安装 MIDIUtil：</p>
+<pre><code>python3 -m pip install MIDIUtil</code></pre>
+            <p>验证是否导入成功，输出 <code>ok</code> 即完成：</p>
+<pre><code>python3 -c "from midiutil import MIDIFile; print('ok')"</code></pre>
+
+            <div class="tip"><p>补充：Windows 下激活虚拟环境为 <code>myenv\Scripts\activate</code>；用完退出虚拟环境输入 <code>deactivate</code>。</p></div>
+
+<div class="disclaimer"><p><strong>免责与使用声明：</strong>本站全部内容均为个人实践整理的学习笔记，仅作技术交流、学习参考，不构成系统运维、安全、技术咨询建议，按现状 as-is 提供，不提供任何明示或默示的可靠性、适用性担保。文中涉及注册表修改、批处理脚本、WSL 系统配置、Android ADB 组件禁用/卸载等均属于高风险系统操作。不同硬件、系统版本、固件版本会存在兼容性差异，示例脚本未必适配你的设备。执行任何操作前，请务必做好完整数据备份，建议创建系统还原点。请充分阅读理解每一条命令，按需取舍，不要盲目直接照搬执行。所有依照本文档进行操作产生的系统异常、数据丢失、功能失效等全部后果，均由使用者本人独立承担。本站不承担由此带来任何直接、间接损失与相关法律责任。本站不为第三方软件、原厂固件的行为承担责任。本网站内容禁止用于商业用途。</p></div>
+        </article>
+    </div>
+
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 主权的工匠 &middot; 免费公开的技术自留地 &middot; Built by hand &middot; No trackers</p>
+        </div>
+    </footer>
+
+</body>
+</html>
